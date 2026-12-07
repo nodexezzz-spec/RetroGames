@@ -39,7 +39,7 @@ body{min-height:100svh;overscroll-behavior:none}
 (function(){
  const $=id=>document.getElementById(id);
  let loading=false,started=false;
- const emulatorCDN="https://cdn.jsdelivr.net/gh/genizy/emu@master/";
+ const emulatorCDN="https://cdn.emulatorjs.org/stable/data/";
  function fail(message){
   loading=false;
   $("startButton").disabled=false;
@@ -63,6 +63,7 @@ body{min-height:100svh;overscroll-behavior:none}
   window.EJS_pathtodata=emulatorCDN;
   window.EJS_gameUrl="https://cdn.jsdelivr.net/gh/GarrettPlaysVRandPC/Mario-Party-Advance@main/Mario%20Party%20Advance%20(USA).gba";
   window.EJS_gameName="Mario Party Advance (USA)";
+  window.EJS_defaultOptions={'save-state-location':' ಬ್ರrowser','volume':'0.8'};
   window.EJS_onGameStart=function(){
    loading=false;started=true;
    $("startScreen").style.display="none";
@@ -73,7 +74,7 @@ body{min-height:100svh;overscroll-behavior:none}
   };
   const loader=document.createElement("script");
   loader.src=emulatorCDN+"loader.js";
-  loader.onerror=function(){fail("No se pudo descargar el cargador del emulador. Comprueba la conexión y vuelve a intentarlo.");};
+  loader.onerror=function(){fail("No se pudo descargar EmulatorJS desde su CDN oficial. Comprueba la conexión y vuelve a intentarlo.");};
   loader.onload=function(){
    $("status").textContent="Emulador descargado · preparando el juego…";
    setTimeout(function(){
