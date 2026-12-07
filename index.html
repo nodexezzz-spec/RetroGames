@@ -2,216 +2,196 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>RetroPorts</title>
+<title>RetroPorts · Animal Crossing: Wild World</title>
 <style>
-:root{color-scheme:dark;--white:#f7f7f7;--muted:#a5a5a5}
+:root{color-scheme:dark;--white:#f7f7f7}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:var(--white);font-family:Arial,Helvetica,sans-serif}
-body{height:100svh;min-height:100%;overscroll-behavior:none}
+body{height:100svh;overscroll-behavior:none}
 button{font:inherit}
 #catalog{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
 #slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5vh 8vw 10vh;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-#cover{display:block;width:min(82vw,1050px);height:min(65vh,680px);object-fit:contain;filter:drop-shadow(0 22px 48px #ffffff18);pointer-events:none;transition:opacity .22s ease,transform .35s ease}
+#cover{display:block;width:min(78vw,760px);height:min(67vh,680px);object-fit:contain;filter:drop-shadow(0 22px 48px #ffffff18);pointer-events:none;transition:opacity .22s ease,transform .35s ease}
 #slide.changing #cover{opacity:0;transform:scale(.97)}
 #gameName{font-size:clamp(25px,3.4vw,43px);font-weight:750;letter-spacing:-.8px;margin:17px 0 0;text-align:center}
 #studio{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#888;margin-top:8px}
 #tapHint{font-size:11px;color:#686868;letter-spacing:1.6px;text-transform:uppercase;margin-top:25px}
 #count{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:#656565;white-space:nowrap}
 #player{position:fixed;inset:0;z-index:5;display:none;background:#000;overflow:hidden}
-#gameStage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden}
-#gm4html5_div_id{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#canvas{display:block;width:min(100vw,177.78vh);height:auto;max-height:100svh;max-width:100vw;object-fit:contain;background:#000;touch-action:none}
+#game{position:absolute;inset:0;width:100%;height:100%;background:#000}
+#game canvas{max-width:100%;max-height:100%;object-fit:contain;touch-action:none}
 #playerTools{position:absolute;z-index:30;top:max(10px,env(safe-area-inset-top));right:10px;display:flex;gap:7px}
 .tool{background:#151515dd;border:1px solid #ffffff35;color:#eee;border-radius:6px;padding:10px 13px;font-size:11px;font-weight:700;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#touchControls{position:absolute;inset:0;z-index:20;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
-.controlCluster{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:9px;pointer-events:auto}
-#steering{left:clamp(12px,4vw,55px)}
-#actions{right:clamp(12px,4vw,55px)}
-.pad{display:grid;grid-template-columns:repeat(3,49px);grid-template-rows:repeat(2,49px);gap:6px}
-.key{width:49px;height:49px;border:1px solid #ffffff48;border-radius:15px;background:#191919c9;color:#fff;font-size:17px;font-weight:800;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);touch-action:none;box-shadow:0 4px 16px #0009;display:flex;align-items:center;justify-content:center}
-.key:active,.key.pressed{background:#ffffff55;transform:scale(.96)}
-.key.wide{width:66px;height:55px;font-size:10px;letter-spacing:.5px}
-.key.round{border-radius:50%;width:58px;height:58px}
-#leftKey{grid-area:2/1}#rightKey{grid-area:2/3}
-#upKey{grid-area:1/2}#downKey{grid-area:2/2}
-#boostKey{margin-bottom:2px}
-#jumpKey{margin-bottom:36px}
-#loadMessage{position:absolute;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,420px);padding:17px 20px;border:1px solid #ffffff25;border-radius:12px;background:#101010ed;color:#ddd;text-align:center;font-size:13px;line-height:1.6}
-#loadMessage[hidden]{display:none}
-#loadMessage strong{display:block;color:white;font-size:15px;margin-bottom:5px}
-#bottomHint{position:absolute;z-index:25;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#ffffff72;font-size:9px;letter-spacing:1px;text-transform:uppercase;pointer-events:none;white-space:nowrap}
+#loadPanel{position:absolute;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vw,430px);padding:22px;border:1px solid #ffffff25;border-radius:14px;background:#101010ed;color:#ddd;text-align:center;font-size:13px;line-height:1.6}
+#loadPanel[hidden]{display:none}
+#loadTitle{display:block;color:white;font-size:16px;margin-bottom:8px}
+#progressTrack{height:5px;background:#303030;border-radius:10px;overflow:hidden;margin:16px 0 8px}
+#progressBar{height:100%;width:0;background:#e8e8e8;border-radius:10px;transition:width .2s}
+#progressText{color:#aaa;font-size:12px}
+#loadError{color:#ffb5b5;margin-top:10px}
+#retry{display:none;margin:12px auto 0;background:#eee;color:#111;border:0;border-radius:5px;padding:10px 15px;font-weight:700}
+#touchHint{position:absolute;z-index:25;bottom:max(8px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#ffffff72;font-size:9px;letter-spacing:1px;text-transform:uppercase;pointer-events:none;white-space:nowrap}
 @media(max-width:600px){
  #slide{padding:4vh 8vw 11vh}
- #cover{width:92vw;height:53vh}
+ #cover{width:90vw;height:57vh}
  #gameName{font-size:27px}
  #playerTools{top:max(7px,env(safe-area-inset-top));right:7px}
  .tool{padding:9px 10px;font-size:10px}
- .controlCluster{bottom:max(17px,env(safe-area-inset-bottom));gap:5px}
- .pad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px}
- .key{width:42px;height:42px;border-radius:12px;font-size:15px}
- .key.wide{width:56px;height:49px;font-size:9px}
- .key.round{width:51px;height:51px}
- #jumpKey{margin-bottom:29px}
- #bottomHint{display:none}
-}
-@media(orientation:portrait) and (max-width:700px){
- #canvas{width:100vw;height:auto;max-height:65svh}
+ #touchHint{display:none}
 }
 @media(orientation:landscape) and (max-height:520px){
- .controlCluster{bottom:8px}
- .pad{grid-template-columns:repeat(3,39px);grid-template-rows:repeat(2,39px)}
- .key{width:39px;height:39px}
- .key.wide{height:43px}
- #jumpKey{margin-bottom:22px}
+ #cover{height:54vh}
 }
 </style>
 </head>
 <body>
-<section id="catalog" aria-label="Catálogo de ports">
- <div id="slide" role="button" tabindex="0" aria-label="Abrir Rocket League">
-  <img id="cover" src="https://cdn.cloudflare.steamstatic.com/steam/apps/252950/header.jpg" alt="Portada de Rocket League" onerror="this.onerror=null;this.src='https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/252950/header.jpg'">
-  <div id="gameName">Rocket League</div>
-  <div id="studio">PORT · NEBULA CDN</div>
+<section id="catalog" aria-label="Catálogo de juegos">
+ <div id="slide" role="button" tabindex="0" aria-label="Jugar a Animal Crossing Wild World">
+  <img id="cover" src="https://media.cibby.app/user-submissions/169E4C96-EED5-4B59-BC23-C961068A132D/front.jpg" alt="Portada de Animal Crossing: Wild World">
+  <div id="gameName">Animal Crossing: Wild World</div>
+  <div id="studio">NINTENDO DS · NEBULA CDN</div>
   <div id="tapHint">Toca para jugar</div>
  </div>
  <div id="count">01 / 01</div>
 </section>
-
-<section id="player" aria-label="Rocket League">
- <div id="gameStage">
-  <div class="gm4html5_div_class" id="gm4html5_div_id">
-   <canvas id="canvas" width="1024" height="375"><p>Tu navegador no admite HTML5 Canvas.</p></canvas>
-  </div>
- </div>
+<section id="player" aria-label="Animal Crossing Wild World">
+ <div id="game"></div>
  <div id="playerTools">
   <button class="tool" id="fullscreenBtn" type="button">⛶ Pantalla completa</button>
   <button class="tool" id="backBtn" type="button">← Catálogo</button>
  </div>
- <div id="touchControls" aria-label="Controles táctiles">
-  <div class="controlCluster" id="steering">
-   <div class="pad">
-    <button class="key" id="upKey" data-keys="ArrowUp,KeyW" aria-label="Acelerar">▲</button>
-    <button class="key" id="leftKey" data-keys="ArrowLeft,KeyA" aria-label="Izquierda">◀</button>
-    <button class="key" id="downKey" data-keys="ArrowDown,KeyS" aria-label="Frenar">▼</button>
-    <button class="key" id="rightKey" data-keys="ArrowRight,KeyD" aria-label="Derecha">▶</button>
-   </div>
-  </div>
-  <div class="controlCluster" id="actions">
-   <button class="key wide" id="boostKey" data-keys="ShiftLeft" aria-label="Turbo">TURBO</button>
-   <button class="key round" id="jumpKey" data-keys="Space" aria-label="Saltar">✦</button>
-  </div>
+ <div id="loadPanel">
+  <strong id="loadTitle">Preparando Animal Crossing…</strong>
+  <div>Descargando las partes del juego y preparando el emulador Nintendo DS. La primera carga puede tardar un poco.</div>
+  <div id="progressTrack"><div id="progressBar"></div></div>
+  <div id="progressText">0 de 2 partes</div>
+  <div id="loadError"></div>
+  <button id="retry" type="button">Reintentar carga</button>
  </div>
- <div id="bottomHint">Mantén pulsados los controles · Gira el dispositivo para jugar en horizontal</div>
- <div id="loadMessage"><strong>Preparando Rocket League…</strong> Cargando el port. La primera carga puede tardar unos segundos.</div>
+ <div id="touchHint">Pulsa los controles para moverte · Toca la pantalla inferior para usar el lápiz</div>
 </section>
-
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- const catalog=$("catalog"),player=$("player"),slide=$("slide"),message=$("loadMessage");
- let gameStarted=false,scriptLoading=false,scriptLoaded=false;
- const GAME_SCRIPT="https://cdn.jsdelivr.net/gh/bessiegasbarro/Rocked@8d9f4127e770f8d22db3153c305916ccf3ceb9f8/Rl2D.js";
+ const catalog=$("catalog"),player=$("player"),slide=$("slide");
+ const GAME_BASE="https://cdn.jsdelivr.net/gh/bubbls/ugss@4cee1f0ea2fbd85800ca8d90804abe42ce8dfb33/Animal%20Crossing%20-%20Wild%20World%20(USA)%20(Rev%201)/Animal%20Crossing%20-%20Wild%20World%20(USA)%20(Rev%201).nds";
+ const FIRST_PART=1,LAST_PART=2;
+ let started=false,loading=false,gameBlobUrl=null,loaderScript=null;
 
+ // Distribución táctil específica de Nintendo DS (botones del mando virtual de EmulatorJS).
+ const ndsTouchControls=[
+  {"type":"button","text":"X","id":"x","location":"right","left":40,"bold":true,"input_value":9},
+  {"type":"button","text":"Y","id":"y","location":"right","top":40,"bold":true,"input_value":1},
+  {"type":"button","text":"A","id":"a","location":"right","left":81,"top":40,"bold":true,"input_value":8},
+  {"type":"button","text":"B","id":"b","location":"right","left":40,"top":80,"bold":true,"input_value":0},
+  {"type":"dpad","id":"dpad","location":"left","left":"50%","top":"50%","joystickInput":false,"inputValues":[4,5,6,7]},
+  {"type":"button","text":"Start","id":"start","location":"center","left":60,"fontSize":15,"block":true,"input_value":3},
+  {"type":"button","text":"Select","id":"select","location":"center","left":-5,"fontSize":15,"block":true,"input_value":2},
+  {"type":"button","text":"L","id":"l","location":"left","left":3,"top":-100,"bold":true,"block":true,"input_value":10},
+  {"type":"button","text":"R","id":"r","location":"right","right":3,"top":-100,"bold":true,"block":true,"input_value":11}
+ ];
+
+ function setProgress(done,total){
+  $("progressBar").style.width=Math.round(done/total*100)+"%";
+  $("progressText").textContent=done+" de "+total+" partes descargadas";
+ }
+ async function mergeParts(){
+  const buffers=[];
+  const total=LAST_PART-FIRST_PART+1;
+  for(let n=FIRST_PART;n<=LAST_PART;n++){
+   const response=await fetch(GAME_BASE+".part"+n,{cache:"force-cache"});
+   if(!response.ok)throw new Error("No se pudo descargar la parte "+n+" (HTTP "+response.status+").");
+   buffers.push(await response.arrayBuffer());
+   setProgress(n-FIRST_PART+1,total);
+  }
+  return new Blob(buffers,{type:"application/octet-stream"});
+ }
+ function showError(error){
+  loading=false;
+  $("loadTitle").textContent="No se pudo iniciar el juego";
+  $("loadError").textContent=error&&error.message?error.message:String(error);
+  $("retry").style.display="inline-block";
+ }
+ function resetEmulator(){
+  if(loaderScript){loaderScript.remove();loaderScript=null}
+  $("game").innerHTML="";
+  ["EJS_player","EJS_core","EJS_gameUrl","EJS_pathtodata","EJS_startOnLoaded","EJS_fullscreenOnLoaded","EJS_gameName","EJS_color","EJS_backgroundColor","EJS_VirtualGamepadSettings","EJS_Buttons","EJS_onGameStart"].forEach(k=>{try{delete window[k]}catch(_){window[k]=undefined}});
+  if(gameBlobUrl){URL.revokeObjectURL(gameBlobUrl);gameBlobUrl=null}
+ }
+ async function loadGame(){
+  if(loading)return;
+  loading=true;started=false;
+  $("loadPanel").hidden=false;
+  $("loadTitle").textContent="Preparando Animal Crossing…";
+  $("loadError").textContent="";
+  $("retry").style.display="none";
+  $("progressBar").style.width="0%";
+  $("progressText").textContent="0 de 2 partes descargadas";
+  resetEmulator();
+  try{
+   const blob=await mergeParts();
+   gameBlobUrl=URL.createObjectURL(blob);
+   window.EJS_player="#game";
+   window.EJS_core="nds";
+   window.EJS_gameName="Animal Crossing - Wild World (USA)";
+   window.EJS_gameUrl=gameBlobUrl;
+   window.EJS_pathtodata="https://cdn.jsdelivr.net/gh/genizy/emu@master/";
+   window.EJS_startOnLoaded=true;
+   window.EJS_color="#83a86a";
+   window.EJS_backgroundColor="#000000";
+   window.EJS_VirtualGamepadSettings=ndsTouchControls;
+   window.EJS_Buttons=[
+    {index:0,button:"B",value:"B"},
+    {index:1,button:"Y",value:"Y"},
+    {index:2,button:"Select",value:"SELECT"},
+    {index:3,button:"Start",value:"START"},
+    {index:4,button:"Up",value:"UP"},
+    {index:5,button:"Down",value:"DOWN"},
+    {index:6,button:"Left",value:"LEFT"},
+    {index:7,button:"Right",value:"RIGHT"},
+    {index:8,button:"A",value:"A"},
+    {index:9,button:"X",value:"X"},
+    {index:10,button:"L",value:"L"},
+    {index:11,button:"R",value:"R"}
+   ];
+   $("loadTitle").textContent="Iniciando emulador Nintendo DS…";
+   $("progressText").textContent="ROM preparada · cargando EmulatorJS";
+   loaderScript=document.createElement("script");
+   loaderScript.src="https://cdn.jsdelivr.net/gh/genizy/emu@master/loader.js";
+   loaderScript.onerror=()=>showError(new Error("No se pudo cargar el emulador desde el CDN. Comprueba tu conexión y pulsa Reintentar."));
+   loaderScript.onload=()=>{
+    loading=false;started=true;
+    $("loadPanel").hidden=true;
+   };
+   document.body.appendChild(loaderScript);
+  }catch(error){showError(error)}
+ }
  function openGame(){
   catalog.style.display="none";
   player.style.display="block";
-  if(!gameStarted)loadGame();
+  if(!started&&!loading)loadGame();
  }
- function showError(text){
-  message.hidden=false;
-  message.innerHTML="<strong>No se pudo iniciar el port</strong>"+text;
- }
- function loadGame(){
-  if(scriptLoading)return;
-  scriptLoading=true;
-  message.hidden=false;
-  const script=document.createElement("script");
-  script.src=GAME_SCRIPT;
-  script.onload=function(){
-   scriptLoaded=true;
-   try{
-    if(typeof window.GameMaker_Init!=="function"){
-     showError("El archivo se ha descargado, pero no se ha encontrado GameMaker_Init. Comprueba el CDN del port.");
-     return;
-    }
-    window.GameMaker_Init();
-    gameStarted=true;
-    message.hidden=true;
-    setTimeout(()=>{const c=$("canvas");if(c)c.focus({preventScroll:true})},300);
-   }catch(error){
-    showError("Error al iniciar: "+(error&&error.message?error.message:String(error)));
-   }
-  };
-  script.onerror=function(){
-   showError("No se pudo descargar Rl2D.js desde jsDelivr. Comprueba la conexión o que el archivo siga disponible.");
-   scriptLoading=false;
-  };
-  document.body.appendChild(script);
- }
-
- slide.addEventListener("click",openGame);
- slide.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame()}});
- $("backBtn").addEventListener("click",()=>{
-  releaseAll();
+ function back(){
+  loading=false;started=false;
+  resetEmulator();
   player.style.display="none";
   catalog.style.display="flex";
- });
+ }
+ slide.addEventListener("click",openGame);
+ slide.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame()}});
+ $("backBtn").addEventListener("click",back);
+ $("retry").addEventListener("click",loadGame);
  $("fullscreenBtn").addEventListener("click",async()=>{
-  const target=$("gameStage");
   try{
-   if(!document.fullscreenElement){await (target.requestFullscreen?target.requestFullscreen():player.requestFullscreen?.())}
+   if(!document.fullscreenElement)await player.requestFullscreen?.();
    else await document.exitFullscreen();
   }catch(_){}
  });
-
- const keyCodes={
-  ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,
-  KeyA:65,KeyW:87,KeyD:68,KeyS:83,
-  ShiftLeft:16,Space:32
- };
- const held=new Set();
- function sendKey(code,type){
-  const key=code==="Space"?" ":code.startsWith("Arrow")?code:code==="ShiftLeft"?"Shift":code.slice(-1).toLowerCase();
-  const event=new KeyboardEvent(type,{key,code,bubbles:true,cancelable:true,composed:true});
-  const numeric=keyCodes[code]||0;
-  try{Object.defineProperty(event,"keyCode",{get:()=>numeric});Object.defineProperty(event,"which",{get:()=>numeric})}catch(_){}
-  const canvas=$("canvas");
-  (canvas||document).dispatchEvent(event);
- }
- function press(button){
-  const codes=(button.dataset.keys||"").split(",");
-  codes.forEach(code=>{if(!held.has(code)){held.add(code);sendKey(code,"keydown")}});
-  button.classList.add("pressed");
- }
- function release(button){
-  const codes=(button.dataset.keys||"").split(",");
-  codes.forEach(code=>{if(held.has(code)){held.delete(code);sendKey(code,"keyup")}});
-  button.classList.remove("pressed");
- }
- function releaseAll(){
-  document.querySelectorAll("[data-keys]").forEach(release);
-  Array.from(held).forEach(code=>{sendKey(code,"keyup");held.delete(code)});
- }
- document.querySelectorAll("[data-keys]").forEach(button=>{
-  button.addEventListener("contextmenu",e=>e.preventDefault());
-  button.addEventListener("pointerdown",e=>{
-   e.preventDefault();
-   try{button.setPointerCapture(e.pointerId)}catch(_){}
-   press(button);
-  });
-  ["pointerup","pointercancel","lostpointercapture"].forEach(name=>button.addEventListener(name,e=>{
-   e.preventDefault();release(button);
-  }));
- });
- window.addEventListener("blur",releaseAll);
- document.addEventListener("visibilitychange",()=>{if(document.hidden)releaseAll()});
- window.addEventListener("keydown",e=>{
-  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
- },{passive:false});
+ window.addEventListener("pagehide",()=>{if(gameBlobUrl)URL.revokeObjectURL(gameBlobUrl)});
 })();
 </script>
 </body>
