@@ -119,7 +119,7 @@ button{font:inherit}
  function resetEmulator(){
   if(loaderScript){loaderScript.remove();loaderScript=null}
   $("game").innerHTML="";
-  ["EJS_player","EJS_core","EJS_gameUrl","EJS_pathtodata","EJS_startOnLoaded","EJS_fullscreenOnLoaded","EJS_gameName","EJS_color","EJS_backgroundColor","EJS_VirtualGamepadSettings","EJS_Buttons","EJS_onGameStart"].forEach(k=>{try{delete window[k]}catch(_){window[k]=undefined}});
+  ["EJS_player","EJS_core","EJS_gameUrl","EJS_pathtodata","EJS_startOnLoaded","EJS_fullscreenOnLoaded","EJS_gameName","EJS_color","EJS_backgroundColor","EJS_VirtualGamepadSettings","EJS_onGameStart"].forEach(k=>{try{delete window[k]}catch(_){window[k]=undefined}});
   if(gameBlobUrl){URL.revokeObjectURL(gameBlobUrl);gameBlobUrl=null}
  }
  async function loadGame(){
@@ -144,20 +144,7 @@ button{font:inherit}
    window.EJS_color="#83a86a";
    window.EJS_backgroundColor="#000000";
    window.EJS_VirtualGamepadSettings=ndsTouchControls;
-   window.EJS_Buttons=[
-    {index:0,button:"B",value:"B"},
-    {index:1,button:"Y",value:"Y"},
-    {index:2,button:"Select",value:"SELECT"},
-    {index:3,button:"Start",value:"START"},
-    {index:4,button:"Up",value:"UP"},
-    {index:5,button:"Down",value:"DOWN"},
-    {index:6,button:"Left",value:"LEFT"},
-    {index:7,button:"Right",value:"RIGHT"},
-    {index:8,button:"A",value:"A"},
-    {index:9,button:"X",value:"X"},
-    {index:10,button:"L",value:"L"},
-    {index:11,button:"R",value:"R"}
-   ];
+
    $("loadTitle").textContent="Iniciando emulador Nintendo DS…";
    $("progressText").textContent="ROM preparada · cargando EmulatorJS";
    loaderScript=document.createElement("script");
