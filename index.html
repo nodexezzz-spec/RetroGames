@@ -3,41 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#000">
+<meta name="theme-color" content="#000000">
 <title>RetroPorts</title>
 <style>
+:root{color-scheme:dark;--white:#f7f7f7;--muted:#a5a5a5}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:#000;color:#f5f5f5;font-family:Arial,Helvetica,sans-serif}
-body{min-height:100svh;overflow-x:hidden}
-header{padding:clamp(22px,5vw,54px) clamp(20px,6vw,76px) 18px}
-h1{font-size:clamp(27px,4vw,48px);letter-spacing:-1.6px;margin:0;font-weight:800}
-header p{margin:9px 0 0;color:#888;font-size:13px;letter-spacing:.5px}
-main{padding:8px clamp(20px,6vw,76px) 60px}
-.eyebrow{font-size:11px;letter-spacing:2px;color:#777;text-transform:uppercase;margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.4vw,30px);max-width:1180px}
-.game{display:block;color:inherit;text-decoration:none;min-width:0}
-.art{height:clamp(220px,34vw,440px);background:#080808;border-radius:13px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid #191919;transition:transform .2s,border-color .2s}
-.game:hover .art,.game:focus-visible .art{transform:translateY(-4px);border-color:#555}
-.art img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 15px 28px #ffffff18)}
-.name{font-size:clamp(17px,2vw,24px);font-weight:750;margin:15px 0 6px}
-.meta{font-size:11px;color:#888;letter-spacing:1.5px;text-transform:uppercase}
-@media(max-width:650px){header{padding-top:30px}.grid{grid-template-columns:1fr}.art{height:62vw;max-height:360px}.name{font-size:20px}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:var(--white);font-family:Arial,Helvetica,sans-serif}
+body{height:100svh;min-height:100%;overscroll-behavior:none}
+#catalog{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+#slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5vh 8vw 10vh;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+#artFrame{width:min(78vw,900px);height:min(67vh,680px);display:flex;align-items:center;justify-content:center;position:relative}
+#gameCover{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 22px 40px #ffffff18);pointer-events:none;transition:opacity .22s ease,transform .35s ease}
+#coverFallback{display:none;width:min(78vw,620px);height:min(67vh,600px);align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#344b35 0%,#15221a 45%,#080b09 78%);border:1px solid #293b2b;border-radius:8px;padding:24px}
+#coverFallback strong{font-family:Georgia,serif;font-size:clamp(28px,6vw,64px);font-weight:500;color:#f2e7c9;text-shadow:0 3px 20px #000}
+#coverFallback span{font-size:11px;letter-spacing:3px;color:#c8c0a3}
+#slide.changing #gameCover{opacity:0;transform:scale(.96)}
+#gameName{font-size:clamp(23px,3vw,39px);font-weight:700;letter-spacing:-.7px;margin:12px 0 0;text-align:center}
+#maker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#888;margin-top:8px}
+#tapHint{font-size:11px;color:#686868;letter-spacing:1.6px;text-transform:uppercase;margin-top:25px}
+#count{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:#656565;white-space:nowrap}
+.nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#777;font-size:42px;width:54px;height:80px;opacity:.5;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.nav:active{opacity:1;color:white}.nav.prev{left:10px}.nav.next{right:10px}
+@media(max-width:600px){#slide{padding:4vh 12vw 11vh}#artFrame{width:88vw;height:57vh}#gameCover{max-width:100%;max-height:100%}#gameName{font-size:25px}.nav{font-size:34px;width:35px}.nav.prev{left:0}.nav.next{right:0}}
 </style>
 </head>
 <body>
-<header><h1>RetroPorts</h1><p>Juegos clásicos, directamente en el navegador.</p></header>
-<main>
- <div class="eyebrow">Biblioteca · 2 juegos</div>
- <div class="grid">
-  <a class="game" href="./donkey-kong-64.html">
-   <div class="art"><img src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Donkey%20Kong%2064%20(USA).png" alt="Portada de Donkey Kong 64"></div>
-   <div class="name">Donkey Kong 64</div><div class="meta">Nintendo 64 · EmulatorJS</div>
-  </a>
-  <a class="game" href="./animal-crossing.html">
-   <div class="art"><img src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_GameCube/master/Named_Boxarts/Animal%20Crossing%20(USA).png" alt="Portada de Animal Crossing"></div>
-   <div class="name">Animal Crossing</div><div class="meta">Nintendo GameCube · WebAssembly port</div>
-  </a>
+<section id="catalog" aria-label="Juegos">
+<button class="nav prev" id="prev" aria-label="Juego anterior">‹</button>
+<div id="slide" role="button" tabindex="0" aria-label="Toca para jugar">
+ <div id="artFrame">
+  <img id="gameCover" alt="Portada del juego">
+  <div id="coverFallback"><strong>Animal Crossing</strong><span>WELCOME TO YOUR NEW LIFE</span></div>
  </div>
-</main>
+ <div id="gameName"></div>
+ <div id="maker"></div>
+ <div id="tapHint">Toca para jugar</div>
+</div>
+<button class="nav next" id="next" aria-label="Siguiente juego">›</button>
+<div id="count"></div>
+</section>
+<script>
+const games=[
+ {name:"Animal Crossing",maker:"Nintendo GameCube",url:"./animal-crossing.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20GameCube/Named_Boxarts/Animal%20Crossing%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Animal%20Crossing%20(USA).png"},
+ {name:"Donkey Kong 64",maker:"Nintendo 64",url:"./donkey-kong-64.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Donkey%20Kong%2064%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Donkey%20Kong%2064%20(USA).png"}
+];
+let index=0,coverAttempt=0;
+const $=id=>document.getElementById(id);
+function loadCover(){
+ const game=games[index],img=$("gameCover");
+ $("coverFallback").style.display="none";img.style.display="block";img.onerror=()=>{
+  if(coverAttempt===0){coverAttempt=1;img.src=game.fallback;return}
+  img.style.display="none";$("coverFallback").style.display="flex";
+ };
+ img.src=game.cover;img.alt="Portada de "+game.name;
+}
+function render(){
+ $("slide").classList.add("changing");
+ window.setTimeout(()=>{
+  $("gameName").textContent=games[index].name;
+  $("maker").textContent=games[index].maker;
+  $("count").textContent=String(index+1).padStart(2,"0")+" / "+String(games.length).padStart(2,"0");
+  coverAttempt=0;loadCover();$("slide").classList.remove("changing");
+ },130);
+}
+function move(dir){index=(index+dir+games.length)%games.length;render()}
+function openGame(){location.href=games[index].url}
+$("slide").addEventListener("click",openGame);
+$("slide").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame()}});
+$("prev").onclick=e=>{e.stopPropagation();move(-1)};
+$("next").onclick=e=>{e.stopPropagation();move(1)};
+let touchX=0,touchY=0;
+$("catalog").addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
+$("catalog").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)move(dx<0?1:-1)},{passive:true});
+window.addEventListener("keydown",e=>{if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1)});
+render();
+</script>
 </body>
 </html>
