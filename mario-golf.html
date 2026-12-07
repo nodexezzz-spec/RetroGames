@@ -54,7 +54,8 @@ body{min-height:100svh;overscroll-behavior:none}
   window.EJS_core="n64";
   window.EJS_color="#000000";
   window.EJS_startOnLoaded=true;
-  window.EJS_pathtodata="https://cdn.jsdelivr.net/gh/genizy/emu@master/";
+  const emulatorCDN="https://cdn.jsdelivr.net/gh/genizy/emu@7bf5cbb0b94866568d2aaa1fd42ebb5acd517e0d/";
+  window.EJS_pathtodata=emulatorCDN;
   window.EJS_gameUrl="https://cdn.jsdelivr.net/gh/a456pur/seraph@ae2fcc6d6a9cd051654fcc0519080db1f79cf2a7/games/mariogolf/Mario%20Golf%20(USA).zip";
   window.EJS_gameName="Mario Golf (USA)";
   window.EJS_defaultOptions={vsync:"disabled"};
@@ -67,8 +68,8 @@ body{min-height:100svh;overscroll-behavior:none}
    $("startScreen").style.display="none";
   };
   loaderScript=document.createElement("script");
-  loaderScript.src="https://cdn.jsdelivr.net/gh/genizy/emu@master/loader.js";
-  loaderScript.onerror=function(){fail("No se pudo cargar el emulador. Comprueba la conexión y vuelve a intentarlo.");};
+  loaderScript.src=emulatorCDN+"loader.js";
+  loaderScript.onerror=function(){fail("No se pudo descargar loader.js desde el CDN. Pulsa REINTENTAR o vuelve a cargar la página.");};
   loaderScript.onload=function(){
    $("status").textContent="Emulador cargado · iniciando el juego…";
    setTimeout(function(){
