@@ -5,6 +5,9 @@ on:
     paths-ignore:
       - "CLASIFICACION-NEBULA.md"
   workflow_dispatch:
+concurrency:
+  group: classify-nebula-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
