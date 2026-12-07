@@ -33,7 +33,7 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 <div id="slide" role="button" tabindex="0" aria-label="Toca para jugar">
  <div id="artFrame">
   <img id="gameCover" alt="Portada del juego">
-  <div id="coverFallback"><strong>Animal Crossing</strong><span>WELCOME TO YOUR NEW LIFE</span></div>
+  <div id="coverFallback"><strong>RetroPorts</strong><span>PORTADA NO DISPONIBLE</span></div>
  </div>
  <div id="gameName"></div>
  <div id="maker"></div>
@@ -44,14 +44,14 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 </section>
 <script>
 const games=[
- {name:"Animal Crossing",maker:"Nintendo GameCube",url:"./animal-crossing.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20GameCube/Named_Boxarts/Animal%20Crossing%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Animal%20Crossing%20(USA).png"},  {name:"Mario Golf",maker:"Nintendo 64",url:"./mario-golf.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Mario%20Golf%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Mario%20Golf%20(USA).png"},
+ {name:"Animal Crossing",maker:"Nintendo GameCube",url:"./animal-crossing.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20GameCube/Named_Boxarts/Animal%20Crossing%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Animal%20Crossing%20(USA).png"},  {name:"Mario Party Advance",maker:"Game Boy Advance",url:"./mario-party-advance.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy%20Advance/Named_Boxarts/Mario%20Party%20Advance%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Mario%20Party%20Advance%20(USA).png"},
  {name:"Donkey Kong 64",maker:"Nintendo 64",url:"./donkey-kong-64.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Donkey%20Kong%2064%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Donkey%20Kong%2064%20(USA).png"}
 ];
 let index=0,coverAttempt=0;
 const $=id=>document.getElementById(id);
 function loadCover(){
  const game=games[index],img=$("gameCover");
- $("coverFallback").style.display="none";img.style.display="block";img.onerror=()=>{
+ $("coverFallback").style.display="none";$("coverFallback").querySelector("strong").textContent=game.name;$("coverFallback").querySelector("span").textContent=game.maker.toUpperCase();img.style.display="block";img.onerror=()=>{
   if(coverAttempt===0){coverAttempt=1;img.src=game.fallback;return}
   img.style.display="none";$("coverFallback").style.display="flex";
  };
