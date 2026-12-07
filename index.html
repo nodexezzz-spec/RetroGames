@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>RetroPorts · Animal Crossing: Wild World</title>
+<title>RetroPorts · Donkey Kong 64</title>
 <style>
 :root{color-scheme:dark;--white:#f7f7f7}
 *{box-sizing:border-box}
@@ -50,49 +50,52 @@ button{font:inherit}
 </head>
 <body>
 <section id="catalog" aria-label="Catálogo de juegos">
- <div id="slide" role="button" tabindex="0" aria-label="Jugar a Animal Crossing Wild World">
-  <img id="cover" src="https://media.cibby.app/user-submissions/169E4C96-EED5-4B59-BC23-C961068A132D/front.jpg" alt="Portada de Animal Crossing: Wild World">
-  <div id="gameName">Animal Crossing: Wild World</div>
-  <div id="studio">NINTENDO DS · NEBULA CDN</div>
+ <div id="slide" role="button" tabindex="0" aria-label="Jugar a Donkey Kong 64">
+  <img id="cover" src="https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Donkey%20Kong%2064%20(USA).png" alt="Portada de Donkey Kong 64">
+  <div id="gameName">Donkey Kong 64</div>
+  <div id="studio">NINTENDO 64 · NEBULA CDN</div>
   <div id="tapHint">Toca para jugar</div>
  </div>
  <div id="count">01 / 01</div>
 </section>
-<section id="player" aria-label="Animal Crossing Wild World">
+<section id="player" aria-label="Donkey Kong 64">
  <div id="game"></div>
  <div id="playerTools">
   <button class="tool" id="fullscreenBtn" type="button">⛶ Pantalla completa</button>
   <button class="tool" id="backBtn" type="button">← Catálogo</button>
  </div>
  <div id="loadPanel">
-  <strong id="loadTitle">Preparando Animal Crossing…</strong>
-  <div>Descargando las partes del juego y preparando el emulador Nintendo DS. La primera carga puede tardar un poco.</div>
+  <strong id="loadTitle">Preparando Donkey Kong 64…</strong>
+  <div>Descargando las partes del juego y preparando el emulador Nintendo 64. La primera carga puede tardar un poco.</div>
   <div id="progressTrack"><div id="progressBar"></div></div>
   <div id="progressText">0 de 2 partes</div>
   <div id="loadError"></div>
   <button id="retry" type="button">Reintentar carga</button>
  </div>
- <div id="touchHint">Pulsa los controles para moverte · Toca la pantalla inferior para usar el lápiz</div>
+ <div id="touchHint">Stick para moverte · A/B para acciones · C para cámara · Z para agacharte</div>
 </section>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
  const catalog=$("catalog"),player=$("player"),slide=$("slide");
- const GAME_BASE="https://cdn.jsdelivr.net/gh/bubbls/ugss@4cee1f0ea2fbd85800ca8d90804abe42ce8dfb33/Animal%20Crossing%20-%20Wild%20World%20(USA)%20(Rev%201)/Animal%20Crossing%20-%20Wild%20World%20(USA)%20(Rev%201).nds";
+ const GAME_BASE="https://cdn.jsdelivr.net/gh/bubbls/ugss@248813263d0ae7031ddd63b423da2e38c895011a/Donkey%20Kong%2064%20(USA)/Donkey%20Kong%2064%20(USA).z64";
  const FIRST_PART=1,LAST_PART=2;
  let started=false,loading=false,gameBlobUrl=null,loaderScript=null;
 
- // Distribución táctil específica de Nintendo DS (botones del mando virtual de EmulatorJS).
- const ndsTouchControls=[
-  {"type":"button","text":"X","id":"x","location":"right","left":40,"bold":true,"input_value":9},
-  {"type":"button","text":"Y","id":"y","location":"right","top":40,"bold":true,"input_value":1},
-  {"type":"button","text":"A","id":"a","location":"right","left":81,"top":40,"bold":true,"input_value":8},
-  {"type":"button","text":"B","id":"b","location":"right","left":40,"top":80,"bold":true,"input_value":0},
-  {"type":"dpad","id":"dpad","location":"left","left":"50%","top":"50%","joystickInput":false,"inputValues":[4,5,6,7]},
-  {"type":"button","text":"Start","id":"start","location":"center","left":60,"fontSize":15,"block":true,"input_value":3},
-  {"type":"button","text":"Select","id":"select","location":"center","left":-5,"fontSize":15,"block":true,"input_value":2},
-  {"type":"button","text":"L","id":"l","location":"left","left":3,"top":-100,"bold":true,"block":true,"input_value":10},
-  {"type":"button","text":"R","id":"r","location":"right","right":3,"top":-100,"bold":true,"block":true,"input_value":11}
+ // Distribución táctil específica de Nintendo 64 (stick, cruceta, A/B, C, Z, L/R y Start).
+ const n64TouchControls=[
+  {"type":"button","text":"B","id":"b","location":"right","left":-10,"top":95,"input_value":1,"bold":true},
+  {"type":"button","text":"A","id":"a","location":"right","left":40,"top":150,"input_value":0,"bold":true},
+  {"type":"zone","id":"stick","location":"left","left":"50%","top":"100%","joystickInput":true,"inputValues":[16,17,18,19]},
+  {"type":"zone","id":"dpad","location":"left","left":"50%","top":"0%","joystickInput":false,"inputValues":[4,5,6,7]},
+  {"type":"button","text":"Start","id":"start","location":"center","left":30,"top":-10,"fontSize":15,"block":true,"input_value":3},
+  {"type":"button","text":"L","id":"l","block":true,"location":"top","left":10,"top":-40,"bold":true,"input_value":10},
+  {"type":"button","text":"R","id":"r","block":true,"location":"top","right":10,"top":-40,"bold":true,"input_value":11},
+  {"type":"button","text":"Z","id":"z","block":true,"location":"top","left":10,"bold":true,"input_value":12},
+  {"type":"button","text":"CU","id":"cu","location":"right","left":25,"top":-65,"input_value":23,"fontSize":20},
+  {"type":"button","text":"CD","id":"cd","location":"right","left":25,"top":15,"input_value":22,"fontSize":20},
+  {"type":"button","text":"CL","id":"cl","location":"right","left":-15,"top":-25,"input_value":21,"fontSize":20},
+  {"type":"button","text":"CR","id":"cr","location":"right","left":65,"top":-25,"input_value":20,"fontSize":20}
  ];
 
  function setProgress(done,total){
@@ -126,7 +129,7 @@ button{font:inherit}
   if(loading)return;
   loading=true;started=false;
   $("loadPanel").hidden=false;
-  $("loadTitle").textContent="Preparando Animal Crossing…";
+  $("loadTitle").textContent="Preparando Donkey Kong 64…";
   $("loadError").textContent="";
   $("retry").style.display="none";
   $("progressBar").style.width="0%";
@@ -136,16 +139,17 @@ button{font:inherit}
    const blob=await mergeParts();
    gameBlobUrl=URL.createObjectURL(blob);
    window.EJS_player="#game";
-   window.EJS_core="nds";
-   window.EJS_gameName="Animal Crossing - Wild World (USA)";
+   window.EJS_core="n64";
+   window.EJS_gameName="Donkey Kong 64 - Wild World (USA)";
    window.EJS_gameUrl=gameBlobUrl;
    window.EJS_pathtodata="https://cdn.jsdelivr.net/gh/genizy/emu@master/";
    window.EJS_startOnLoaded=true;
-   window.EJS_color="#83a86a";
+   window.EJS_color="#d7a72e";
    window.EJS_backgroundColor="#000000";
-   window.EJS_VirtualGamepadSettings=ndsTouchControls;
+   window.EJS_VirtualGamepadSettings=n64TouchControls;
+   window.EJS_defaultOptions={vsync:"disabled"};
 
-   $("loadTitle").textContent="Iniciando emulador Nintendo DS…";
+   $("loadTitle").textContent="Iniciando emulador Nintendo 64…";
    $("progressText").textContent="ROM preparada · cargando EmulatorJS";
    loaderScript=document.createElement("script");
    loaderScript.src="https://cdn.jsdelivr.net/gh/genizy/emu@master/loader.js";
