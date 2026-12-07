@@ -15,7 +15,7 @@ button{border:1px solid #ffffff44;border-radius:7px;background:#151515dd;color:#
 </style></head><body>
 <div id="game"></div>
 <div id="tools"><button id="full">⛶ Pantalla completa</button><button id="back">← RetroPorts</button></div>
-<div id="panel"><div id="title">Preparando Animal Crossing: Wild World…</div><div>Descargando las partes del juego y preparando el emulador Nintendo DS. La primera carga puede tardar un poco.</div><div id="track"><div id="bar"></div></div><div id="status">0 de 2 partes descargadas</div><div id="error"></div><button id="retry">Reintentar carga</button></div>
+<div id="panel"><div id="title">Preparando Animal Crossing: Wild World…</div><div>Descargando las partes del juego y preparando DeSmuME para Nintendo DS. La primera carga puede tardar un poco.</div><div id="track"><div id="bar"></div></div><div id="status">0 de 2 partes descargadas</div><div id="error"></div><button id="retry">Reintentar carga</button></div>
 <div id="hint">Controles táctiles · Usa la pantalla táctil de Nintendo DS para interactuar</div>
 <script>
 (function(){
@@ -25,7 +25,7 @@ let busy=false,blobUrl=null,loader=null;
 function reset(){
  if(loader){loader.remove();loader=null}
  $("game").innerHTML="";
- ["EJS_player","EJS_core","EJS_gameUrl","EJS_pathtodata","EJS_startOnLoaded","EJS_gameName","EJS_color","EJS_backgroundColor","EJS_onGameStart","EJS_ready"].forEach(k=>{try{delete window[k]}catch(e){window[k]=undefined}});
+ ["EJS_player","EJS_core","EJS_controlScheme","EJS_gameUrl","EJS_pathtodata","EJS_startOnLoaded","EJS_gameName","EJS_color","EJS_backgroundColor","EJS_onGameStart","EJS_ready"].forEach(k=>{try{delete window[k]}catch(e){window[k]=undefined}});
  if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}
 }
 function fail(err){
@@ -44,7 +44,7 @@ async function start(){
    chunks.push(await r.arrayBuffer());$("bar").style.width=(n*50)+"%";$("status").textContent=n+" de 2 partes descargadas";
   }
   blobUrl=URL.createObjectURL(new Blob(chunks,{type:"application/octet-stream"}));
-  window.EJS_player="#game";window.EJS_core="nds";window.EJS_gameName="Animal Crossing - Wild World (USA)";
+  window.EJS_player="#game";window.EJS_core="desmume";window.EJS_controlScheme="nds";window.EJS_gameName="Animal Crossing - Wild World (USA)";
   window.EJS_gameUrl=blobUrl;window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";
   window.EJS_startOnLoaded=true;window.EJS_color="#8acb83";window.EJS_backgroundColor="#000000";
   window.EJS_defaultOptions={vsync:"disabled"};
@@ -53,7 +53,7 @@ async function start(){
   $("title").textContent="Iniciando emulador Nintendo DS…";$("status").textContent="ROM preparada · cargando EmulatorJS";
   loader=document.createElement("script");loader.src="https://cdn.emulatorjs.org/stable/data/loader.js";
   loader.onerror=()=>fail(new Error("No se pudo cargar EmulatorJS desde el CDN."));
-  loader.onload=()=>{$("status").textContent="ROM cargada · esperando al emulador"};
+  loader.onload=()=>{$("status").textContent="EmulatorJS cargado · inicializando DeSmuME…";setTimeout(()=>{if(busy && $("panel").style.display!=="none"){$("error").textContent="El emulador ha tardado demasiado en iniciar. Si sigue en blanco, pulsa Reintentar."; $("retry").style.display="inline-block";busy=false}},90000)};
   document.body.appendChild(loader);
  }catch(e){fail(e)}
 }
