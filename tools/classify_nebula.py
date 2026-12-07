@@ -8,6 +8,22 @@ ROOT = Path("../source")
 OUT = Path("CLASIFICACION-NEBULA.md")
 BASE = "https://github.com/GoatTech-42/NEBULACDN/blob/main/"
 CDN = "https://cdn.jsdelivr.net/gh/GoatTech-42/NEBULACDN@main/"
+EXTERNAL_README = Path("../ports-catalog/README.md")
+
+def normalize_title(value):
+    value = re.sub(r"\\[([^]]+)\\]\\([^)]+\\)", r"\\1", value)
+    value = re.sub(r"\\s*\\(\\d+\\)$", "", value)
+    return re.sub(r"[^a-z0-9]+", "", value.lower())
+
+def load_external_port_names():
+    if not EXTERNAL_README.is_file():
+        return set()
+    names = set()
+    for line in EXTERNAL_README.read_text(encoding="utf-8", errors="ignore").splitlines():
+        match = re.match(r"\\|\\s*\\d+\\s*\\|\\s*(.*?)\\s*\\|", line)
+        if match:
+            names.add(normalize_title(match.group(1)))
+    return names
 
 PATTERNS = {
  "EmulatorJS": r"\bEJS_(?:core|player|_gameUrl|biosUrl)|EmulatorJS|emulatorjs",
@@ -40,6 +56,7 @@ def clean(v):
 def main():
     data = json.loads((ROOT / "games.json").read_text(encoding="utf-8"))
     games = data.get("games", [])
+    external_ports = load_external_port_names()
     groups = {"Ports y builds web": [], "Emuladores": [], "Lanzadores": []}
     missing = 0
     for g in games:
@@ -54,6 +71,7 @@ def main():
         emu = find_patterns(source, PATTERNS)
         port = find_patterns(source, PORTS)
         is_launcher = bool(re.search(LAUNCHER, source, re.I | re.S)) or ("cdn-streamed" in tags or "ugs" in tags)
+        external_match = normalize_title(name) in external_ports
         link = BASE + rel
         if emu:
             group, engine = "Emuladores", ", ".join(emu)
@@ -66,6 +84,8 @@ def main():
             group = "Lanzadores"
             engine = "UGS/CDN/HTML remoto" if ("cdn-streamed" in tags or "ugs" in tags) else "Carga/iframe remoto"
             evidence = "Etiqueta de catálogo o patrón de carga externa; no prueba un port nativo"
+            if external_match:
+                evidence += "; título también listado en catálogo externo de ports web"
             confidence = "Media" if inspected else "Baja"
         else:
             group, engine = "Ports y builds web", "HTML5 autónomo / runtime no identificado"
@@ -94,7 +114,8 @@ def main():
       "- La clasificación se basa en firmas encontradas en el HTML y en las etiquetas cdn-streamed/ugs del catálogo; no se ejecutan los juegos ni se inspecciona el código remoto descargado en tiempo de ejecución.",
       "- Los lanzadores pueden ocultar un emulador o un port en el repositorio externo. Si el HTML solo apunta a ese recurso, se mantiene como lanzador hasta analizar también el destino.",
       "- Los HTML5 autónomos sin firmas conocidas no se etiquetan como port confirmado.",
-      "- Referencias externas para contrastar tecnologías y proyectos: [Ultimate Catalog of Web Game Ports](https://github.com/matapandax/ultimate-catalog-of-web-game-ports), [Awesome Browser Game Ports](https://github.com/bitburner/Awesome-Browser-Game-Ports) y [NEBULACDN](https://github.com/GoatTech-42/NEBULACDN).",
+      "- Se contrastan los nombres con [Ultimate Catalog of Web Game Ports](https://github.com/matapandax/ultimate-catalog-of-web-game-ports), un catálogo externo de ports web; una coincidencia por nombre aporta evidencia secundaria, no prueba por sí sola el contenido del HTML.",
+      "- Referencia adicional: [Awesome Browser Game Ports](https://github.com/bitburner/Awesome-Browser-Game-Ports).",
       "", f"CDN de ejecución: {CDN}", ""]
     OUT.write_text("\n".join(lines), encoding="utf-8")
     print("Clasificación creada:", {k: len(v) for k, v in groups.items()}, "Total:", len(games))
