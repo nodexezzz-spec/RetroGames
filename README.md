@@ -5,11 +5,12 @@
 
 La tabla completa con cada juego, su archivo original, categoría, clasificación técnica, nivel de confianza y motivo está en:
 
-**[Abrir clasificación completa de los 3.074 juegos](./NEBULA-CLASIFICACION-COMPLETA.md)**
+**[Abrir las tres tablas técnicas: ports, emuladores y lanzadores](./CLASIFICACION-NEBULA.md)** (generadas leyendo los HTML)  
+**[Ver el inventario anterior de los 3.074 juegos](./NEBULA-CLASIFICACION-COMPLETA.md)**
 
 Repositorio original: [GoatTech-42/NEBULACDN](https://github.com/GoatTech-42/NEBULACDN) · [Carpeta games](https://github.com/GoatTech-42/NEBULACDN/tree/main/games) · [Catálogo games.json](https://github.com/GoatTech-42/NEBULACDN/blob/main/games.json)
 
-**Nota de rigor:** todas las 3.074 entradas tienen una fila individual. La primera pasada usa metadatos y etiquetas del catálogo; solo los títulos señalados como confirmados han sido verificados leyendo el HTML. Los estados provisionales están marcados con su confianza para no confundir un lanzador CDN o una coincidencia en el nombre con un port o emulador confirmado.
+**Nota de rigor:** todas las 3.074 entradas tienen una fila individual. La nueva revisión usa un escáner de firmas sobre el contenido de los HTML y separa tres grupos: ports/builds web, emuladores y lanzadores. El escáner también deja indicado cuándo solo hay una señal débil o falta confirmar el destino remoto.
 
 </details>
 
