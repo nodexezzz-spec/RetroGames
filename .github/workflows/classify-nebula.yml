@@ -1,0 +1,39 @@
+name: Clasificar juegos NEBULA
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "CLASIFICACION-NEBULA.md"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  classify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout RetroPorts
+        uses: actions/checkout@v4
+        with:
+          path: retroports
+      - name: Checkout NEBULACDN
+        uses: actions/checkout@v4
+        with:
+          repository: GoatTech-42/NEBULACDN
+          ref: main
+          path: source
+      - name: Generate classification
+        run: |
+          cd retroports
+          python tools/classify_nebula.py
+      - name: Publish report
+        run: |
+          cd retroports
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add CLASIFICACION-NEBULA.md
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Generate technical classification of NEBULA games"
+            git push
+          fi
