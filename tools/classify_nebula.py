@@ -34,6 +34,15 @@ PATTERNS = {
  "ScummVM": r"scummvm",
  "MAME": r"\bmame(?:\.js|\.wasm)?\b",
  "Otros cores de emulación": r"\b(?:gambatte|mgba|nestopia|snes9x|desmume|melonds|ppsspp|duckstation|pcsx|parallel_n64|fbneo|mednafen)\b",
+ "Emuladores de NES": r"jsnes|nesbox|js7800",
+ "Emuladores de Game Boy": r"jsboy|jsgb|vba[-_ ]?m|visualboyadvance",
+ "Emuladores de 3DS": r"\bcitra\b|\bazahar\b",
+ "Emuladores de N64": r"mupen64|n64wasm|parallel-n64",
+ "Emuladores de Sega": r"genesis plus gx|picodrive|jgenesis",
+ "Emuladores de PlayStation": r"duckstation|pcsx2?|beetle[-_ ]?psx",
+ "Emuladores arcade": r"finalburn|fbneo|mame|mamejs",
+ "Emuladores de Java": r"cheerpj|microemulator|j2me",
+ "Emuladores adicionales": r"emulatorjs|retroarch|libretro|ppsspp|dolphin-emu|xemu|xenia|rpcs3",
 }
 PORTS = {
  "Unity WebGL": r"createUnityInstance|UnityLoader|unityframework|UnityWebRequest|\.data\.unityweb|\.wasm\.unityweb",
