@@ -181,7 +181,6 @@ button{font:inherit}
   try{Object.defineProperty(event,"keyCode",{get:()=>numeric});Object.defineProperty(event,"which",{get:()=>numeric})}catch(_){}
   const canvas=$("canvas");
   (canvas||document).dispatchEvent(event);
-  document.dispatchEvent(new KeyboardEvent(type,{key,code,bubbles:true,cancelable:true}));
  }
  function press(button){
   const codes=(button.dataset.keys||"").split(",");
