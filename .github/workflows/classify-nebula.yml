@@ -21,6 +21,12 @@ jobs:
           repository: GoatTech-42/NEBULACDN
           ref: main
           path: source
+      - name: Checkout external web ports catalog
+        uses: actions/checkout@v4
+        with:
+          repository: matapandax/ultimate-catalog-of-web-game-ports
+          ref: main
+          path: ports-catalog
       - name: Generate classification
         run: |
           cd retroports
