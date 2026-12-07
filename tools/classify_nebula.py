@@ -11,8 +11,8 @@ CDN = "https://cdn.jsdelivr.net/gh/GoatTech-42/NEBULACDN@main/"
 EXTERNAL_README = Path("../ports-catalog/README.md")
 
 def normalize_title(value):
-    value = re.sub(r"\\[([^]]+)\\]\\([^)]+\\)", r"\\1", value)
-    value = re.sub(r"\\s*\\(\\d+\\)$", "", value)
+    value = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\\1", value)
+    value = re.sub(r"\s*\(\d+\)$", "", value)
     return re.sub(r"[^a-z0-9]+", "", value.lower())
 
 def load_external_port_names():
@@ -20,7 +20,7 @@ def load_external_port_names():
         return set()
     names = set()
     for line in EXTERNAL_README.read_text(encoding="utf-8", errors="ignore").splitlines():
-        match = re.match(r"\\|\\s*\\d+\\s*\\|\\s*(.*?)\\s*\\|", line)
+        match = re.match(r"\|\s*\d+\s*\|\s*(.*?)\s*\|", line)
         if match:
             names.add(normalize_title(match.group(1)))
     return names
@@ -87,6 +87,10 @@ def main():
             if external_match:
                 evidence += "; título también listado en catálogo externo de ports web"
             confidence = "Media" if inspected else "Baja"
+        elif external_match:
+            group, engine = "Ports y builds web", "Port web listado externamente"
+            evidence = "Coincidencia exacta de título con el catálogo externo de ports web"
+            confidence = "Media"
         else:
             group, engine = "Ports y builds web", "HTML5 autónomo / runtime no identificado"
             evidence = "No se detectó una firma conocida de emulador ni launcher"
