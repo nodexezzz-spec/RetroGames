@@ -4,7 +4,7 @@ import json, re, html
 from pathlib import Path
 from collections import Counter
 
-ROOT = Path("source")
+ROOT = Path("../source")
 OUT = Path("CLASIFICACION-NEBULA.md")
 BASE = "https://github.com/GoatTech-42/NEBULACDN/blob/main/"
 CDN = "https://cdn.jsdelivr.net/gh/GoatTech-42/NEBULACDN@main/"
