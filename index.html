@@ -122,7 +122,7 @@ button{font:inherit}
  function resetEmulator(){
   if(loaderScript){loaderScript.remove();loaderScript=null}
   $("game").innerHTML="";
-  ["EJS_player","EJS_core","EJS_gameUrl","EJS_pathtodata","EJS_startOnLoaded","EJS_fullscreenOnLoaded","EJS_gameName","EJS_color","EJS_backgroundColor","EJS_VirtualGamepadSettings","EJS_onGameStart"].forEach(k=>{try{delete window[k]}catch(_){window[k]=undefined}});
+  ["EJS_player","EJS_core","EJS_gameUrl","EJS_pathtodata","EJS_startOnLoaded","EJS_fullscreenOnLoaded","EJS_gameName","EJS_color","EJS_backgroundColor","EJS_VirtualGamepadSettings","EJS_onGameStart","EJS_ready"].forEach(k=>{try{delete window[k]}catch(_){window[k]=undefined}});
   if(gameBlobUrl){URL.revokeObjectURL(gameBlobUrl);gameBlobUrl=null}
  }
  async function loadGame(){
@@ -140,23 +140,33 @@ button{font:inherit}
    gameBlobUrl=URL.createObjectURL(blob);
    window.EJS_player="#game";
    window.EJS_core="n64";
-   window.EJS_gameName="Donkey Kong 64 - Wild World (USA)";
+   window.EJS_gameName="Donkey Kong 64 (USA)";
    window.EJS_gameUrl=gameBlobUrl;
-   window.EJS_pathtodata="https://cdn.jsdelivr.net/gh/genizy/emu@master/";
+   window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";
    window.EJS_startOnLoaded=true;
    window.EJS_color="#d7a72e";
    window.EJS_backgroundColor="#000000";
    window.EJS_VirtualGamepadSettings=n64TouchControls;
    window.EJS_defaultOptions={vsync:"disabled"};
+   // No ocultar la pantalla de carga hasta que EmulatorJS confirme que está listo.
+   window.EJS_ready=function(){
+    loading=false;started=true;
+    $("loadTitle").textContent="Emulador listo";
+    $("loadPanel").hidden=true;
+   };
+   window.EJS_onGameStart=function(){
+    loading=false;started=true;
+    $("loadPanel").hidden=true;
+   };
 
    $("loadTitle").textContent="Iniciando emulador Nintendo 64…";
    $("progressText").textContent="ROM preparada · cargando EmulatorJS";
    loaderScript=document.createElement("script");
-   loaderScript.src="https://cdn.jsdelivr.net/gh/genizy/emu@master/loader.js";
+   loaderScript.src="https://cdn.emulatorjs.org/stable/data/loader.js";
    loaderScript.onerror=()=>showError(new Error("No se pudo cargar el emulador desde el CDN. Comprueba tu conexión y pulsa Reintentar."));
    loaderScript.onload=()=>{
-    loading=false;started=true;
-    $("loadPanel").hidden=true;
+    $("loadTitle").textContent="EmulatorJS descargado · inicializando Nintendo 64…";
+    $("progressText").textContent="ROM cargada · esperando al emulador";
    };
    document.body.appendChild(loaderScript);
   }catch(error){showError(error)}
