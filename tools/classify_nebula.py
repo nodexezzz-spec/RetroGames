@@ -77,9 +77,6 @@ def main():
             group, engine = "Emuladores", ", ".join(emu)
             evidence = "Firma técnica de emulación detectada en el HTML"
             confidence = "Alta" if any(x in emu for x in ["EmulatorJS", "RetroArch / libretro", "DOSBox / js-dos", "Ruffle (Flash)", "v86 (PC x86)"]) else "Media"
-        elif port:
-            group, engine = "Ports y builds web", ", ".join(port)
-            evidence, confidence = "Runtime/motor web detectado en el HTML", "Alta"
         elif is_launcher:
             group = "Lanzadores"
             engine = "UGS/CDN/HTML remoto" if ("cdn-streamed" in tags or "ugs" in tags) else "Carga/iframe remoto"
@@ -87,6 +84,9 @@ def main():
             if external_match:
                 evidence += "; título también listado en catálogo externo de ports web"
             confidence = "Media" if inspected else "Baja"
+        elif port:
+            group, engine = "Ports y builds web", ", ".join(port)
+            evidence, confidence = "Runtime/motor web detectado en el HTML", "Alta"
         elif external_match:
             group, engine = "Ports y builds web", "Port web listado externamente"
             evidence = "Coincidencia exacta de título con el catálogo externo de ports web"
