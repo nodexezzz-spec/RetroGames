@@ -11,7 +11,7 @@ CDN = "https://cdn.jsdelivr.net/gh/GoatTech-42/NEBULACDN@main/"
 EXTERNAL_README = Path("../ports-catalog/README.md")
 
 def normalize_title(value):
-    value = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\\1", value)
+    value = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", value)
     value = re.sub(r"\s*\(\d+\)$", "", value)
     return re.sub(r"[^a-z0-9]+", "", value.lower())
 
