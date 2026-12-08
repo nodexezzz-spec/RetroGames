@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f6d66b"/><stop offset="1" stop-color="#c96a36"/></linearGradient>
+ <linearGradient id="cart" x2="0" y2="1"><stop stop-color="#f5f5ee"/><stop offset="1" stop-color="#b9b9b1"/></linearGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#fff" stroke-opacity=".08" stroke-width="2"/></pattern>
+</defs>
+<rect width="600" height="800" rx="28" fill="#080b13"/>
+<rect x="22" y="22" width="556" height="756" rx="22" fill="url(#bg)" stroke="#fff0b5" stroke-width="8"/>
+<rect x="40" y="40" width="520" height="720" rx="16" fill="url(#grid)"/>
+<path d="M70 94h460v340H70z" fill="#101b2c" stroke="#ffe59a" stroke-width="8"/>
+<text x="300" y="155" text-anchor="middle" fill="#ffe59a" font-family="Arial,sans-serif" font-size="31" font-weight="bold" letter-spacing="8">RETRO GAME COLLECTION</text>
+<text x="300" y="282" text-anchor="middle" fill="#fff" font-family="Arial Black,Arial,sans-serif" font-size="112" font-weight="900" stroke="#8d352b" stroke-width="12" paint-order="stroke">100</text>
+<text x="300" y="366" text-anchor="middle" fill="#ffdc70" font-family="Arial Black,Arial,sans-serif" font-size="72" font-weight="900" stroke="#7b3028" stroke-width="7" paint-order="stroke">IN 1</text>
+<g transform="translate(104 492)">
+ <rect width="392" height="194" rx="18" fill="url(#cart)" stroke="#f8f2d9" stroke-width="10"/>
+ <rect x="22" y="24" width="348" height="138" rx="10" fill="#162b40"/>
+ <g fill="#55d6a5">
+  <rect x="55" y="60" width="34" height="34"/><rect x="89" y="94" width="34" height="34"/><rect x="55" y="128" width="34" height="20"/>
+ </g>
+ <g fill="#ffcf58">
+  <rect x="153" y="52" width="34" height="34"/><rect x="187" y="86" width="34" height="34"/><rect x="221" y="52" width="34" height="34"/>
+ </g>
+ <g fill="#f47b67">
+  <rect x="282" y="60" width="34" height="34"/><rect x="316" y="94" width="34" height="34"/><rect x="282" y="128" width="34" height="20"/>
+ </g>
+ <path d="M0 176h392" stroke="#777" stroke-width="5"/>
+</g>
+<text x="300" y="730" text-anchor="middle" fill="#fff4d4" font-family="Arial,sans-serif" font-size="26" font-weight="bold" letter-spacing="6">8-BIT MULTICART</text>
+</svg>
