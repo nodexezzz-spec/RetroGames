@@ -12,20 +12,22 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:
 body{height:100svh;min-height:100%;overscroll-behavior:none}
 #catalog{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
 #slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5vh 8vw 10vh;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-#artFrame{width:min(78vw,900px);height:min(67vh,680px);display:flex;align-items:center;justify-content:center;position:relative}
-#gameCover{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 22px 40px #ffffff18);pointer-events:none;transition:opacity .22s ease,transform .35s ease}
+#artFrame{width:min(78vw,900px);height:min(67vh,680px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#artFrame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#ffffff1f 50%,transparent 60%);transform:translateX(-100%);animation:sheen 5s ease-in-out infinite}
+#gameCover{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 22px 40px #ffffff18);pointer-events:none;transition:opacity .22s ease}
 #coverFallback{display:none;width:min(78vw,620px);height:min(67vh,600px);align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#344b35 0%,#15221a 45%,#080b09 78%);border:1px solid #293b2b;border-radius:8px;padding:24px}
 #coverFallback strong{font-family:Georgia,serif;font-size:clamp(28px,6vw,64px);font-weight:500;color:#f2e7c9;text-shadow:0 3px 20px #000}
 #coverFallback span{font-size:11px;letter-spacing:3px;color:#c8c0a3}
-#slide.changing #gameCover{opacity:0;transform:scale(.96)}
+#slide.changing #gameCover{opacity:0}
 #gameName{font-size:clamp(23px,3vw,39px);font-weight:700;letter-spacing:-.7px;margin:12px 0 0;text-align:center}
 #maker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#888;margin-top:8px}
-#tapHint{font-size:11px;color:#686868;letter-spacing:1.6px;text-transform:uppercase;margin-top:25px}
+#tapHint{font-size:11px;color:#686868;letter-spacing:1.6px;text-transform:uppercase;margin-top:25px;animation:blink 1.2s steps(2,start) infinite}
 #count{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:#656565;white-space:nowrap}
-.nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#777;font-size:42px;width:54px;height:80px;opacity:.5;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
+.nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#777;font-size:42px;width:54px;height:80px;opacity:.5;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent;font-family:"Courier New",monospace}
+.nav:hover{opacity:1;color:#fff}
 .nav:active{opacity:1;color:white}.nav.prev{left:10px}.nav.next{right:10px}
 @media(max-width:600px){#slide{padding:4vh 12vw 11vh}#artFrame{width:88vw;height:57vh}#gameCover{max-width:100%;max-height:100%}#gameName{font-size:25px}.nav{font-size:34px;width:35px}.nav.prev{left:0}.nav.next{right:0}}
-#playerView{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
+#playerView{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;transform-origin:50% 50%;animation:crtOn .4s ease-out both}
 #playerBar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#101010;border-bottom:1px solid #ffffff20}
 #playerBar strong{font-size:13px;letter-spacing:1px}
 #playerBar button{border:1px solid #ffffff35;background:#181818;color:#fff;border-radius:7px;padding:8px 12px}
@@ -34,8 +36,52 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 #gameInfo{height:38px;flex:none;display:flex;align-items:center;justify-content:center;gap:18px;color:#aaa;font-size:11px;letter-spacing:1px}
 #gameInfo button{background:#202020;color:#fff;border:1px solid #444;border-radius:6px;padding:5px 10px}
 #controlsPanel{display:none;position:absolute;z-index:3;bottom:12px;left:12px;background:#171717ed;border:1px solid #444;border-radius:10px;padding:12px;gap:10px;flex-wrap:wrap;font-size:12px;color:#eee;max-width:calc(100% - 24px)}
-#controlsPanel.visible{display:flex}
+#controlsPanel.visible{display:flex;animation:steppedIn .35s steps(6,end) both}
 @media(max-width:600px){#gameInfo{gap:8px;font-size:9px}#playerBar strong{font-size:10px}#emulatorScreen iframe{width:100%;height:100%}}
+
+/* ---- Animaciones de estilo retro ---- */
+/* Brillo que recorre la portada de lado a lado */
+@keyframes sheen{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+/* Parpadeo de cursor tipo terminal */
+@keyframes blink{to{visibility:hidden}}
+/* Encendido de monitor CRT: se abre a lo alto y luego se asienta */
+@keyframes crtOn{
+ 0%{opacity:0;transform:scale(1,.01)}
+ 40%{opacity:1;transform:scale(1,1.03)}
+ 70%{transform:scale(1,.99)}
+ 100%{opacity:1;transform:none}
+}
+/* La portada entra como un CRT que se enciende */
+#artFrame.crt-on #gameCover,#artFrame.crt-on #coverFallback{animation:crtOn .45s ease-out both}
+/* El nombre se escribe por pasos (la duración depende de la longitud) */
+@keyframes typing{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#gameName.typing{animation:typing calc(var(--n,10) * 45ms) steps(var(--n,10),end) both}
+/* La plataforma aparece justo después, con un ligero desplazamiento */
+@keyframes lateIn{from{opacity:0;letter-spacing:8px}to{opacity:1;letter-spacing:2px}}
+#maker.late{animation:lateIn .6s ease-out .25s both}
+/* Contador con parpadeo de pantalla */
+@keyframes flicker{0%{opacity:0}20%{opacity:1}30%{opacity:.3}45%{opacity:1}100%{opacity:1}}
+#count.flicker{animation:flicker .5s linear both}
+/* Paso a paso para aparecer, sin suavizado */
+@keyframes steppedIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---- Animación al pulsar Jugar ---- */
+#launchFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+#launchFlash.on{animation:flash .6s ease-out forwards}
+@keyframes flash{0%{opacity:0}20%{opacity:.85}100%{opacity:0}}
+#catalog.launching{animation:iris .7s cubic-bezier(.6,0,.8,.4) forwards}
+#catalog.launching #artFrame{animation:spinOut .7s cubic-bezier(.6,0,.9,.4) forwards}
+#catalog.launching #gameName,#catalog.launching #maker,#catalog.launching #tapHint,#catalog.launching #count,#catalog.launching .nav{animation:fadeOutLaunch .25s ease-in forwards}
+@keyframes iris{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}
+@keyframes spinOut{
+ 0%{transform:perspective(900px) rotateY(0) scale(1);opacity:1}
+ 100%{transform:perspective(900px) rotateY(720deg) scale(.3);opacity:0}
+}
+@keyframes fadeOutLaunch{to{opacity:0}}
+
+@media (prefers-reduced-motion: reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
@@ -48,10 +94,11 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
  </div>
  <div id="gameName"></div>
  <div id="maker"></div>
- <div id="tapHint">Toca para jugar</div>
+ <div id="tapHint">Toca para jugar_</div>
 </div>
 <button class="nav next" id="next" aria-label="Siguiente juego">›</button>
 <div id="count"></div>
+<div id="launchFlash"></div>
 </section>
 <section id="playerView" aria-label="Reproductor">
  <div id="playerBar"><button id="playerBack" type="button">← Catálogo</button><strong id="playerTitle">SUPER SMASH BROS.</strong><button id="playerFullscreen" type="button">⛶ Pantalla completa</button></div>
@@ -73,6 +120,11 @@ const games=[
 ];
 let index=0,coverAttempt=0;
 const $=id=>document.getElementById(id);
+function replayAnim(el,cls){
+ el.classList.remove("crt-on","typing","late","flicker");
+ void el.offsetWidth; // reinicia la animación
+ if(cls)el.classList.add(cls);
+}
 function loadCover(){
  const game=games[index],img=$("gameCover");
  $("coverFallback").style.display="none";$("coverFallback").querySelector("strong").textContent=game.name;$("coverFallback").querySelector("span").textContent=game.maker.toUpperCase();img.style.display="block";img.onerror=()=>{
@@ -84,17 +136,41 @@ function loadCover(){
 function render(){
  $("slide").classList.add("changing");
  window.setTimeout(()=>{
-  $("gameName").textContent=games[index].name;
-  $("maker").textContent=games[index].maker;
+  const game=games[index];
+  $("gameName").textContent=game.name;
+  $("gameName").style.setProperty("--n",game.name.length);
+  $("maker").textContent=game.maker;
   $("count").textContent=String(index+1).padStart(2,"0")+" / "+String(games.length).padStart(2,"0");
   coverAttempt=0;loadCover();$("slide").classList.remove("changing");
+  replayAnim($("artFrame"),"crt-on");
+  replayAnim($("gameName"),"typing");
+  replayAnim($("maker"),"late");
+  replayAnim($("count"),"flicker");
  },130);
 }
 function move(dir){index=(index+dir+games.length)%games.length;render()}
+let launching=false;
 function openGame(){
+ if(launching)return;
  const g=games[index];
- if(g.embed){openEmbeddedGame(g);return}
- location.href=g.url;
+ const open=()=>{
+  if(g.embed){openEmbeddedGame(g);return}
+  location.href=g.url;
+ };
+ // Con reducción de movimiento se abre directamente
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){open();return}
+ launching=true;
+ const cat=$("catalog");
+ cat.classList.remove("launching");void cat.offsetWidth;
+ cat.classList.add("launching");
+ $("launchFlash").classList.remove("on");void $("launchFlash").offsetWidth;
+ $("launchFlash").classList.add("on");
+ window.setTimeout(()=>{
+  cat.classList.remove("launching");
+  $("launchFlash").classList.remove("on");
+  launching=false;
+  open();
+ },750);
 }
 function openEmbeddedGame(g){
  $("catalog").style.display="none";
@@ -107,7 +183,11 @@ function openEmbeddedGame(g){
  $("gameFrame").src=g.embed;
  $("controlsPanel").classList.remove("visible");
 }
-$("controlsToggle").addEventListener("click",()=>$("controlsPanel").classList.toggle("visible"));
+$("controlsToggle").addEventListener("click",()=>{
+ const p=$("controlsPanel");
+ if(p.classList.contains("visible")){p.classList.remove("visible")}
+ else{p.classList.add("visible");replayAnim(p,null)}
+});
 function closeEmulator(){$("gameFrame").src="about:blank";$("playerView").style.display="none";$("catalog").style.display="flex";}
 $("playerBack").addEventListener("click",closeEmulator);
 $("playerFullscreen").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await $("playerView").requestFullscreen();else await document.exitFullscreen()}catch(e){}});
