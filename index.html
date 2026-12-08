@@ -27,7 +27,18 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 .nav:hover{opacity:1;color:#fff}
 .nav:active{opacity:1;color:white}.nav.prev{left:10px}.nav.next{right:10px}
 @media(max-width:600px){#slide{padding:4vh 12vw 11vh}#artFrame{width:88vw;height:57vh}#gameCover{max-width:100%;max-height:100%}#gameName{font-size:25px}.nav{font-size:34px;width:35px}.nav.prev{left:0}.nav.next{right:0}}
-#playerView{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;transform-origin:50% 50%;animation:crtOn .4s ease-out both}
+#playerView{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;animation:blackIn .45s ease-out both}
+#catalog.reveal{animation:blackIn .45s ease-out both}
+@keyframes blackIn{from{opacity:0}to{opacity:1}}
+/* Línea de barrido tipo monitor antiguo */
+#scanBar{position:absolute;left:0;right:0;top:0;height:140px;background:linear-gradient(to bottom,transparent,#ffffff0b,transparent);pointer-events:none;z-index:4;animation:scan 7s linear infinite;will-change:transform}
+@keyframes scan{from{transform:translateY(-140px)}to{transform:translateY(100vh)}}
+/* Flechas que aparecen al entrar en el catálogo */
+@keyframes navIn{from{opacity:0}to{opacity:.5}}
+.nav{animation:navIn .6s ease-out .35s backwards}
+#count{animation:navIn .6s ease-out .5s backwards}
+/* Al abrir la página, el catálogo sale de negro */
+#catalog{animation:blackIn .6s ease-out}
 #playerBar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#101010;border-bottom:1px solid #ffffff20}
 #playerBar strong{font-size:13px;letter-spacing:1px}
 #playerBar button{border:1px solid #ffffff35;background:#181818;color:#fff;border-radius:7px;padding:8px 12px}
@@ -79,6 +90,40 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 }
 @keyframes fadeOutLaunch{to{opacity:0}}
 
+/* ---- Más animaciones ---- */
+/* Estrellas de píxel que titilan en tres capas con ritmos distintos */
+#stars{position:absolute;inset:0;pointer-events:none;z-index:0}
+#stars i{position:absolute;inset:0;display:block;background-repeat:repeat;animation:twinkle 3.6s ease-in-out infinite}
+#starsA{background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#ddd,transparent),radial-gradient(1.5px 1.5px at 230px 160px,#fff,transparent),radial-gradient(1px 1px at 60px 210px,#bbb,transparent);background-size:300px 300px;animation-duration:3.6s}
+#starsB{background-image:radial-gradient(1px 1px at 80px 20px,#eee,transparent),radial-gradient(1.5px 1.5px at 190px 110px,#fff,transparent),radial-gradient(1px 1px at 270px 250px,#ccc,transparent),radial-gradient(1px 1px at 40px 150px,#fff,transparent);background-size:340px 340px;animation-duration:5.2s;animation-delay:-1.4s}
+#starsC{background-image:radial-gradient(1px 1px at 150px 40px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 200px,#ddd,transparent),radial-gradient(1px 1px at 10px 260px,#fff,transparent);background-size:380px 380px;animation-duration:7.4s;animation-delay:-3s}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.9}}
+/* Las flechas se encogen al pulsarlas */
+.nav{transition:transform .15s ease}
+.nav:active{transform:translateY(-50%) scale(.85)}
+/* El reproductor baja desde arriba y la info sube suavemente */
+@keyframes dropIn{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#playerBar{animation:dropIn .4s ease-out .1s both}
+#gameInfo{animation:fadeUp .4s ease-out .25s both}
+
+/* ---- Aún más animaciones ---- */
+/* Resplandor detrás de la portada que respira */
+#glow{position:absolute;left:50%;top:44%;width:86vw;height:70vh;max-width:980px;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,#ffffff1c 0%,#ffffff08 40%,transparent 70%);pointer-events:none;z-index:0;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+/* Inclinación de la portada siguiendo el ratón (solo en escritorio) */
+#artFrame{transition:transform .25s ease-out}
+/* Glitch breve del título tras terminar de escribirse */
+@keyframes glitch{
+ 0%{transform:translate(0)}
+ 20%{transform:translate(-3px,1px);text-shadow:2px 0 #ff3d6e,-2px 0 #3dd6ff}
+ 40%{transform:translate(3px,-1px)}
+ 60%{transform:translate(-2px,0);text-shadow:-2px 0 #ff3d6e,2px 0 #3dd6ff}
+ 80%{transform:translate(2px,1px)}
+ 100%{transform:none;text-shadow:none}
+}
+#gameName.glitch{animation:glitch .32s steps(5,end)}
+
 @media (prefers-reduced-motion: reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -86,6 +131,8 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 </head>
 <body>
 <section id="catalog" aria-label="Juegos">
+<div id="stars" aria-hidden="true"><i id="starsA"></i><i id="starsB"></i><i id="starsC"></i></div>
+<div id="glow" aria-hidden="true"></div>
 <button class="nav prev" id="prev" aria-label="Juego anterior">‹</button>
 <div id="slide" role="button" tabindex="0" aria-label="Toca para jugar">
  <div id="artFrame">
@@ -99,6 +146,7 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 <button class="nav next" id="next" aria-label="Siguiente juego">›</button>
 <div id="count"></div>
 <div id="launchFlash"></div>
+<div id="scanBar"></div>
 </section>
 <section id="playerView" aria-label="Reproductor">
  <div id="playerBar"><button id="playerBack" type="button">← Catálogo</button><strong id="playerTitle">SUPER SMASH BROS.</strong><button id="playerFullscreen" type="button">⛶ Pantalla completa</button></div>
@@ -120,8 +168,9 @@ const games=[
 ];
 let index=0,coverAttempt=0;
 const $=id=>document.getElementById(id);
+let glitchTimer=null;
 function replayAnim(el,cls){
- el.classList.remove("crt-on","typing","late","flicker");
+ el.classList.remove("crt-on","typing","late","flicker","glitch");
  void el.offsetWidth; // reinicia la animación
  if(cls)el.classList.add(cls);
 }
@@ -144,6 +193,8 @@ function render(){
   coverAttempt=0;loadCover();$("slide").classList.remove("changing");
   replayAnim($("artFrame"),"crt-on");
   replayAnim($("gameName"),"typing");
+  clearTimeout(glitchTimer);
+  glitchTimer=setTimeout(()=>replayAnim($("gameName"),"glitch"),game.name.length*45+60);
   replayAnim($("maker"),"late");
   replayAnim($("count"),"flicker");
  },130);
@@ -165,9 +216,8 @@ function openGame(){
  cat.classList.add("launching");
  $("launchFlash").classList.remove("on");void $("launchFlash").offsetWidth;
  $("launchFlash").classList.add("on");
+ // El catálogo se queda en negro hasta que se abre el juego: no vuelve a mostrarse
  window.setTimeout(()=>{
-  cat.classList.remove("launching");
-  $("launchFlash").classList.remove("on");
   launching=false;
   open();
  },750);
@@ -188,7 +238,16 @@ $("controlsToggle").addEventListener("click",()=>{
  if(p.classList.contains("visible")){p.classList.remove("visible")}
  else{p.classList.add("visible");replayAnim(p,null)}
 });
-function closeEmulator(){$("gameFrame").src="about:blank";$("playerView").style.display="none";$("catalog").style.display="flex";}
+function closeEmulator(){
+ $("gameFrame").src="about:blank";
+ $("playerView").style.display="none";
+ const cat=$("catalog");
+ cat.classList.remove("launching");
+ $("launchFlash").classList.remove("on");
+ cat.style.display="flex";
+ cat.classList.add("reveal");
+ cat.addEventListener("animationend",()=>cat.classList.remove("reveal"),{once:true});
+}
 $("playerBack").addEventListener("click",closeEmulator);
 $("playerFullscreen").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await $("playerView").requestFullscreen();else await document.exitFullscreen()}catch(e){}});
 $("slide").addEventListener("click",openGame);
@@ -199,6 +258,15 @@ let touchX=0,touchY=0;
 $("catalog").addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
 $("catalog").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)move(dx<0?1:-1)},{passive:true});
 window.addEventListener("keydown",e=>{if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1)});
+// Inclinación suave de la portada siguiendo el ratón (solo ratón, no táctil)
+const frame=$("artFrame");
+$("slide").addEventListener("pointermove",e=>{
+ if(e.pointerType!=="mouse")return;
+ const r=frame.getBoundingClientRect();
+ const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ frame.style.transform=`perspective(900px) rotateX(${(-y*10).toFixed(2)}deg) rotateY(${(x*12).toFixed(2)}deg)`;
+});
+$("slide").addEventListener("pointerleave",()=>{frame.style.transform=""});
 render();
 </script>
 </body>
