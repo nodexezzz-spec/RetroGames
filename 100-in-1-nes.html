@@ -121,7 +121,9 @@ button{font:inherit}
    $("startScreen").style.display="none";
   };
   window.EJS_ready=function(){
-   $("loadingText").textContent="Emulador preparado. Iniciando el cartucho…";
+   loading=false;started=true;clearTimeout(timer);
+   $("loadingShade").style.display="none";
+   $("startScreen").style.display="none";
   };
   loader=document.createElement("script");
   loader.src=DATA+"loader.js";
