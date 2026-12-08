@@ -95,7 +95,10 @@ function openEmbeddedGame(g){
  $("catalog").style.display="none";
  const view=$("playerView");view.style.display="flex";
  $("playerTitle").textContent=g.name.toUpperCase();
- $("gameFrame").title=g.name+" (USA)";
+ $("gamePlatform").textContent=g.platform;
+ $("gameDetails").textContent=g.details;
+ $("controlsPanel").innerHTML=g.controls;
+ $("gameFrame").title=g.name;
  $("gameFrame").src=g.embed;
  $("controlsPanel").classList.remove("visible");
 }
