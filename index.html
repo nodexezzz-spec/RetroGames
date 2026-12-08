@@ -80,12 +80,14 @@ function move(dir){index=(index+dir+games.length)%games.length;render()}
 function openGame(){const g=games[index];if(g.core&&g.rom){launchEmulator(g);return}location.href=g.url}
 function launchEmulator(g){
  const view=$("playerView"),screen=$("emulatorScreen"),status=$("playerStatus");
- view.style.display="flex";$("catalog").style.display="none";screen.replaceChildren();screen.appendChild(status);status.style.display="flex";status.textContent="Cargando EmulatorJS y descargando la ROM…";
+ view.style.display="flex";$("catalog").style.display="none";screen.replaceChildren();screen.appendChild(status);status.style.display="flex";status.textContent="Cargando EmulatorJS…";
+ if (/\.7z(?:$|[?#])/i.test(g.rom)){status.textContent="Esta ROM está en formato .7z. El núcleo NES necesita un archivo .nes o un ZIP compatible. La URL debe apuntar al archivo de juego, no al archivo .7z.";return;}
  ["EJS_player","EJS_core","EJS_color","EJS_startOnLoaded","EJS_pathtodata","EJS_gameUrl","EJS_gameName","EJS_gameID","EJS_controlScheme","EJS_onGameStart","EJS_ready"].forEach(k=>{try{delete window[k]}catch(e){window[k]=undefined}});
  window.EJS_player="#emulatorScreen";window.EJS_core=g.core;window.EJS_color="#000";window.EJS_startOnLoaded=true;
- window.EJS_pathtodata="https://cdn.jsdelivr.net/gh/genizy/emu@master/";window.EJS_gameUrl=g.rom;window.EJS_gameName=g.name;window.EJS_gameID=100101;window.EJS_controlScheme="nes";
- const done=()=>{status.style.display="none"};window.EJS_onGameStart=done;window.EJS_ready=done;
- const script=document.createElement("script");script.src=window.EJS_pathtodata+"loader.js";script.onerror=()=>{status.textContent="No se pudo cargar EmulatorJS. Comprueba la conexión y vuelve a intentarlo.";};document.body.appendChild(script);
+ window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_gameUrl=g.rom;window.EJS_gameName=g.name;window.EJS_gameID=100101;window.EJS_controlScheme="nes";window.EJS_language="es-ES";window.EJS_DEBUG_XX=true;
+ const done=()=>{status.style.display="none"};window.EJS_onGameStart=done;
+ const script=document.createElement("script");script.src=window.EJS_pathtodata+"loader.js";script.onerror=()=>{status.textContent="No se pudo descargar EmulatorJS desde su CDN. Comprueba la conexión y vuelve a intentarlo.";};
+ script.onload=()=>{window.setTimeout(()=>{if(status.style.display!=="none"&&!screen.querySelector("canvas"))status.textContent="EmulatorJS se ha descargado, pero no ha creado el emulador. Comprueba la URL y el formato de la ROM.";},12000);};document.body.appendChild(script);
 }
 function closeEmulator(){location.reload()}
 $("playerBack").addEventListener("click",closeEmulator);
