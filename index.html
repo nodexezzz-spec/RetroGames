@@ -25,6 +25,14 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 .nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#777;font-size:42px;width:54px;height:80px;opacity:.5;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent}
 .nav:active{opacity:1;color:white}.nav.prev{left:10px}.nav.next{right:10px}
 @media(max-width:600px){#slide{padding:4vh 12vw 11vh}#artFrame{width:88vw;height:57vh}#gameCover{max-width:100%;max-height:100%}#gameName{font-size:25px}.nav{font-size:34px;width:35px}.nav.prev{left:0}.nav.next{right:0}}
+
+#playerView{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
+#playerBar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#101010;border-bottom:1px solid #ffffff20}
+#playerBar strong{font-size:13px;letter-spacing:1px}
+#playerBar button{border:1px solid #ffffff35;background:#181818;color:#fff;border-radius:7px;padding:8px 12px}
+#emulatorScreen{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#emulatorScreen canvas{max-width:100%;max-height:100%;object-fit:contain;touch-action:none}
+#playerStatus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#ddd;background:#000;font-size:13px;line-height:1.6;pointer-events:none}
 </style>
 </head>
 <body>
@@ -42,11 +50,12 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 <button class="nav next" id="next" aria-label="Siguiente juego">›</button>
 <div id="count"></div>
 </section>
+<section id="playerView" aria-label="Emulador"><div id="playerBar"><button id="playerBack" type="button">← Catálogo</button><strong>100-IN-1 NES</strong><button id="playerFullscreen" type="button">⛶</button></div><div id="emulatorScreen"><div id="playerStatus">Preparando EmulatorJS…</div></div></section>
 <script>
 const games=[
  {name:"Animal Crossing",maker:"Nintendo GameCube",url:"./animal-crossing.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20GameCube/Named_Boxarts/Animal%20Crossing%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Animal%20Crossing%20(USA).png"},  {name:"Mario Party Advance",maker:"Game Boy Advance",url:"./mario-party-advance.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy%20Advance/Named_Boxarts/Mario%20Party%20Advance%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Mario%20Party%20Advance%20(USA).png"},
  {name:"Donkey Kong 64",maker:"Nintendo 64",url:"./donkey-kong-64.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Donkey%20Kong%2064%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Donkey%20Kong%2064%20(USA).png"},
- {name:"100-in-1 NES",maker:"Nintendo Entertainment System · EmulatorJS",url:"./100-in-1-nes.html",cover:"./assets/100-in-1-cover.svg",fallback:"./assets/100-in-1-cover.svg"}
+ {name:"100-in-1 NES",maker:"Nintendo Entertainment System · EmulatorJS",core:"nes",rom:"https://cdn.jsdelivr.net/gh/ap-math-class/exams@main/nes/100-in-1.7z",cover:"./assets/100-in-1-cover.svg",fallback:"./assets/100-in-1-cover.svg"}
 ];
 let index=0,coverAttempt=0;
 const $=id=>document.getElementById(id);
@@ -68,7 +77,19 @@ function render(){
  },130);
 }
 function move(dir){index=(index+dir+games.length)%games.length;render()}
-function openGame(){location.href=games[index].url}
+function openGame(){const g=games[index];if(g.core&&g.rom){launchEmulator(g);return}location.href=g.url}
+function launchEmulator(g){
+ const view=$("playerView"),screen=$("emulatorScreen"),status=$("playerStatus");
+ view.style.display="flex";$("catalog").style.display="none";screen.replaceChildren();screen.appendChild(status);status.style.display="flex";status.textContent="Cargando EmulatorJS y descargando la ROM…";
+ ["EJS_player","EJS_core","EJS_color","EJS_startOnLoaded","EJS_pathtodata","EJS_gameUrl","EJS_gameName","EJS_gameID","EJS_controlScheme","EJS_onGameStart","EJS_ready"].forEach(k=>{try{delete window[k]}catch(e){window[k]=undefined}});
+ window.EJS_player="#emulatorScreen";window.EJS_core=g.core;window.EJS_color="#000";window.EJS_startOnLoaded=true;
+ window.EJS_pathtodata="https://cdn.jsdelivr.net/gh/genizy/emu@master/";window.EJS_gameUrl=g.rom;window.EJS_gameName=g.name;window.EJS_gameID=100101;window.EJS_controlScheme="nes";
+ const done=()=>{status.style.display="none"};window.EJS_onGameStart=done;window.EJS_ready=done;
+ const script=document.createElement("script");script.src=window.EJS_pathtodata+"loader.js";script.onerror=()=>{status.textContent="No se pudo cargar EmulatorJS. Comprueba la conexión y vuelve a intentarlo.";};document.body.appendChild(script);
+}
+function closeEmulator(){location.reload()}
+$("playerBack").addEventListener("click",closeEmulator);
+$("playerFullscreen").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await $("playerView").requestFullscreen();else await document.exitFullscreen()}catch(e){}});
 $("slide").addEventListener("click",openGame);
 $("slide").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame()}});
 $("prev").onclick=e=>{e.stopPropagation();move(-1)};
