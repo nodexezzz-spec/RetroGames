@@ -16,7 +16,7 @@
       <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
-  <image href="https://upload.wikimedia.org/wikipedia/commons/b/b2/NES-Console-Set.png"
+  <image href="https://commons.wikimedia.org/wiki/Special:FilePath/NES-Console-Set.png?width=1400"
          x="18" y="185" width="604" height="328" preserveAspectRatio="xMidYMid meet"/>
   <g filter="url(#shadow)" text-anchor="middle" font-family="Trebuchet MS, Arial, sans-serif" font-weight="900">
     <text x="320" y="625" font-size="94" letter-spacing="-4" fill="url(#gold)" stroke="#5a2a12" stroke-width="8" paint-order="stroke">100-in-1</text>
