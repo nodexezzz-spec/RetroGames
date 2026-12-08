@@ -31,7 +31,12 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 #playerBar strong{font-size:13px;letter-spacing:1px}
 #playerBar button{border:1px solid #ffffff35;background:#181818;color:#fff;border-radius:7px;padding:8px 12px}
 #emulatorScreen{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#emulatorScreen canvas{max-width:100%;max-height:100%;object-fit:contain;touch-action:none}
+#emulatorScreen iframe{display:block;width:min(100%,960px);height:100%;min-height:0;border:0;background:#000}
+#gameInfo{height:38px;flex:none;display:flex;align-items:center;justify-content:center;gap:18px;color:#aaa;font-size:11px;letter-spacing:1px}
+#gameInfo button{background:#202020;color:#fff;border:1px solid #444;border-radius:6px;padding:5px 10px}
+#controlsPanel{display:none;position:absolute;z-index:3;bottom:12px;left:12px;background:#171717ed;border:1px solid #444;border-radius:10px;padding:12px;gap:10px;flex-wrap:wrap;font-size:12px;color:#eee}
+#controlsPanel.visible{display:flex}
+@media(max-width:600px){#gameInfo{gap:8px;font-size:9px}#playerBar strong{font-size:10px}#emulatorScreen iframe{width:100%;height:100%}}
 #playerStatus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#ddd;background:#000;font-size:13px;line-height:1.6;pointer-events:none}
 </style>
 </head>
@@ -50,12 +55,17 @@ body{height:100svh;min-height:100%;overscroll-behavior:none}
 <button class="nav next" id="next" aria-label="Siguiente juego">›</button>
 <div id="count"></div>
 </section>
-<section id="playerView" aria-label="Emulador"><div id="playerBar"><button id="playerBack" type="button">← Catálogo</button><strong>100-IN-1 NES</strong><button id="playerFullscreen" type="button">⛶</button></div><div id="emulatorScreen"><div id="playerStatus">Preparando EmulatorJS…</div></div></section>
+<section id="playerView" aria-label="Reproductor">
+ <div id="playerBar"><button id="playerBack" type="button">← Catálogo</button><strong id="playerTitle">DAFFY DUCK IN HOLLYWOOD</strong><button id="playerFullscreen" type="button">⛶ Pantalla completa</button></div>
+ <div id="gameInfo"><span>SEGA MEGA DRIVE</span><span>1995 · Plataformas · 1 jugador</span><button id="controlsToggle" type="button">Controles</button></div>
+ <div id="emulatorScreen"><iframe id="gameFrame" title="Daffy Duck in Hollywood" allowfullscreen webkitallowfullscreen mozallowfullscreen scrolling="no" allow="cross-origin-isolated"></iframe></div>
+ <div id="controlsPanel"><b>Controles</b><span>Flechas: mover</span><span>Z / X / C: botones</span><span>Enter: Start</span><span>Shift: Mode</span></div>
+</section>
 <script>
 const games=[
  {name:"Animal Crossing",maker:"Nintendo GameCube",url:"./animal-crossing.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20GameCube/Named_Boxarts/Animal%20Crossing%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_GameCube/master/Named_Boxarts/Animal%20Crossing%20(USA).png"},  {name:"Mario Party Advance",maker:"Game Boy Advance",url:"./mario-party-advance.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy%20Advance/Named_Boxarts/Mario%20Party%20Advance%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Mario%20Party%20Advance%20(USA).png"},
  {name:"Donkey Kong 64",maker:"Nintendo 64",url:"./donkey-kong-64.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Donkey%20Kong%2064%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Donkey%20Kong%2064%20(USA).png"},
- {name:"100-in-1 NES",maker:"Nintendo Entertainment System · EmulatorJS",core:"nes",rom:"https://cdn.jsdelivr.net/gh/ap-math-class/exams@main/nes/100-in-1.7z",cover:"./assets/100-in-1-cover.svg",fallback:"./assets/100-in-1-cover.svg"}
+ {name:"Daffy Duck in Hollywood",maker:"SEGA Mega Drive · 1995",embed:"https://www.retrogames.cc/embed/30262-daffy-duck-in-hollywood-europe-en-fr-de-es-it.html",cover:"https://images.launchbox-app.com/59d108ec-3454-4405-948b-4bf44e29ac0d.png",fallback:"https://retromania-shop.com/cdn/shop/files/IMG_6562_04f9dc2c-b59b-45cb-97b7-0503efeee067.jpg?v=1744803759"}
 ];
 let index=0,coverAttempt=0;
 const $=id=>document.getElementById(id);
@@ -77,19 +87,20 @@ function render(){
  },130);
 }
 function move(dir){index=(index+dir+games.length)%games.length;render()}
-function openGame(){const g=games[index];if(g.core&&g.rom){launchEmulator(g);return}location.href=g.url}
-function launchEmulator(g){
- const view=$("playerView"),screen=$("emulatorScreen"),status=$("playerStatus");
- view.style.display="flex";$("catalog").style.display="none";screen.replaceChildren();screen.appendChild(status);status.style.display="flex";status.textContent="Cargando EmulatorJS…";
- if (/\.7z(?:$|[?#])/i.test(g.rom)){status.textContent="Esta ROM está en formato .7z. El núcleo NES necesita un archivo .nes o un ZIP compatible. La URL debe apuntar al archivo de juego, no al archivo .7z.";return;}
- ["EJS_player","EJS_core","EJS_color","EJS_startOnLoaded","EJS_pathtodata","EJS_gameUrl","EJS_gameName","EJS_gameID","EJS_controlScheme","EJS_onGameStart","EJS_ready"].forEach(k=>{try{delete window[k]}catch(e){window[k]=undefined}});
- window.EJS_player="#emulatorScreen";window.EJS_core=g.core;window.EJS_color="#000";window.EJS_startOnLoaded=true;
- window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_gameUrl=g.rom;window.EJS_gameName=g.name;window.EJS_gameID=100101;window.EJS_controlScheme="nes";window.EJS_language="es-ES";window.EJS_DEBUG_XX=true;
- const done=()=>{status.style.display="none"};window.EJS_onGameStart=done;
- const script=document.createElement("script");script.src=window.EJS_pathtodata+"loader.js";script.onerror=()=>{status.textContent="No se pudo descargar EmulatorJS desde su CDN. Comprueba la conexión y vuelve a intentarlo.";};
- script.onload=()=>{window.setTimeout(()=>{if(status.style.display!=="none"&&!screen.querySelector("canvas"))status.textContent="EmulatorJS se ha descargado, pero no ha creado el emulador. Comprueba la URL y el formato de la ROM.";},12000);};document.body.appendChild(script);
+function openGame(){
+ const g=games[index];
+ if(g.embed){openEmbeddedGame(g);return}
+ location.href=g.url;
 }
-function closeEmulator(){location.reload()}
+function openEmbeddedGame(g){
+ $("catalog").style.display="none";
+ const view=$("playerView");view.style.display="flex";
+ $("playerTitle").textContent=g.name.toUpperCase();
+ $("gameFrame").src=g.embed;
+ $("controlsPanel").classList.remove("visible");
+}
+$("controlsToggle").addEventListener("click",()=>$("controlsPanel").classList.toggle("visible"));
+function closeEmulator(){$("gameFrame").src="about:blank";$("playerView").style.display="none";$("catalog").style.display="flex";}
 $("playerBack").addEventListener("click",closeEmulator);
 $("playerFullscreen").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await $("playerView").requestFullscreen();else await document.exitFullscreen()}catch(e){}});
 $("slide").addEventListener("click",openGame);
