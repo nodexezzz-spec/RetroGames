@@ -159,7 +159,6 @@ const games=[
  {name:"Animal Crossing: Wild World",maker:"Nintendo DS · 2005",embed:"https://www.retrogamesbox.com/embed/games/animal-crossing-wild-world",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20DS/Named_Boxarts/Animal%20Crossing%20-%20Wild%20World%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Animal%20Crossing%20-%20Wild%20World%20(USA).png",platform:"NINTENDO DS",details:"2005 · Simulación de vida · 1 jugador",controls:"<b>Controles de Nintendo DS</b><span>Pantalla táctil: tocar para seleccionar, hablar y usar objetos</span><span>Flechas: moverse por el pueblo y los menús</span><span>Z / X: botones principales</span><span>A / S: botones secundarios, según el emulador</span><span>Enter: Start</span><span>El juego también puede ofrecer controles táctiles dentro del propio emulador</span>"},
  {name:"Mario Party Advance",maker:"Game Boy Advance · 2005",embed:"https://www.retrogamesbox.com/embed/games/mario-party-advance",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy%20Advance/Named_Boxarts/Mario%20Party%20Advance%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Mario%20Party%20Advance%20(USA).png",platform:"GAME BOY ADVANCE",details:"2005 · Fiesta y minijuegos · 1 jugador (algunos modos multijugador)",controls:"<b>Controles de Game Boy Advance</b><span>Flechas: moverse y navegar por los menús</span><span>Z: A</span><span>X: B</span><span>A / S: botones L / R</span><span>Enter: Start</span><span>Shift: Select</span><span>La asignación puede variar según la configuración del emulador</span>"},
  {name:"Donkey Kong 64",maker:"Nintendo 64",url:"./donkey-kong-64.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Donkey%20Kong%2064%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Donkey%20Kong%2064%20(USA).png"},
- {name:"Daffy Duck in Hollywood",maker:"SEGA Mega Drive · 1995",romUrl:"https://raw.githubusercontent.com/nodexezzz-spec/RetroGames/main/games/daffy-duck-in-hollywood/Daffy%20Duck%20in%20Hollywood%20(Europe)%20(En%2CFr%2CDe%2CEs%2CIt).md",cover:"https://thumbnails.libretro.com/Sega%20-%20Mega%20Drive%20-%20Genesis/Named_Boxarts/Daffy%20Duck%20in%20Hollywood%20(Europe)%20(En,Fr,De,Es,It).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/Daffy%20Duck%20in%20Hollywood%20(Europe)%20(En,Fr,De,Es,It).png",platform:"SEGA MEGA DRIVE",details:"1995 · Plataformas · 1 jugador",controls:"<b>Controles de Mega Drive</b><span>Flechas: mover</span><span>Z / X / C: botones A / B / C</span><span>Enter: Start</span><span>Espacio: Mode</span>"},
  {name:"Spider-Man",maker:"SEGA Mega Drive / Genesis · 1991",embed:"https://www.retrogamesbox.com/embed/games/pider-man-genesis",cover:"https://now.estarland.com/images/products/hr/5107/010086010169.jpg",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/Spider-Man%20(USA).png",platform:"SEGA MEGA DRIVE",details:"1991 · Acción y plataformas · 1 jugador",controls:"<b>Controles de Mega Drive</b><span>Flechas: moverse y trepar</span><span>Z / X / C: botones de acción</span><span>Enter: Start</span><span>La asignación puede variar según el emulador</span>"},
  {name:"Looney Tunes: Sheep Raider",maker:"Sony PlayStation · 2001",embed:"https://www.retrogamesbox.com/embed/games/looney-toons-sheep-raider",cover:"https://psxdatacenter.com/images/hires/U/L/SLUS-01369/SLUS-01369-F-ALL.jpg",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Sheep%2C%20Dog%20%27n%27%20Wolf%20(USA).png",platform:"SONY PLAYSTATION",details:"2001 · Aventura y puzles · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse</span><span>Z / X: acciones principales</span><span>A / S: acciones secundarias</span><span>Enter: Start</span><span>Shift: Select</span>"},
  {name:"Crash Bandicoot",maker:"Sony PlayStation · 1996",embed:"https://www.retrogamesbox.com/embed/games/crash-bandicoot",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Crash%20Bandicoot%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Crash%20Bandicoot%20(USA).png",platform:"SONY PLAYSTATION",details:"1996 · Plataformas · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse</span><span>Z / X: salto y acción</span><span>A / S: botones adicionales</span><span>Enter: Start</span><span>Shift: Select</span>"},
@@ -234,7 +233,6 @@ function openGame(){
  if(launching)return;
  const g=games[index];
  const open=()=>{
-  if(g.romUrl){openGithubRom(g);return}
   if(g.embed){openEmbeddedGame(g);return}
   location.href=g.url;
  };
@@ -251,18 +249,6 @@ function openGame(){
   launching=false;
   open();
  },750);
-}
-function openGithubRom(g){
- $("catalog").style.display="none";
- const view=$("playerView");view.style.display="flex";
- $("playerTitle").textContent=g.name.toUpperCase();
- $("gamePlatform").textContent=g.platform;
- $("gameDetails").textContent=g.details;
- $("controlsPanel").innerHTML=g.controls;
- $("gameFrame").title=g.name;
- $("controlsPanel").classList.remove("visible");
- const romUrl=JSON.stringify(g.romUrl);
- $("gameFrame").srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}#status{position:absolute;inset:0;display:grid;place-items:center;color:#ddd;font:14px Arial;background:#000;z-index:5}</style></head><body><div id="status">Descargando ROM desde GitHub…</div><div id="game"></div><script> (async()=>{const status=document.getElementById("status");try{const r=await fetch('+romUrl+');if(!r.ok)throw Error("HTTP "+r.status);const b=await r.arrayBuffer();if(!b.byteLength)throw Error("ROM vacía");const u=URL.createObjectURL(new Blob([b],{type:"application/octet-stream"}));window.EJS_player="#game";window.EJS_core="segaMD";window.EJS_gameUrl=u;window.EJS_gameName="Daffy Duck in Hollywood";window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_startOnLoaded=true;window.EJS_gameID=30262;const s=document.createElement("script");s.src="https://cdn.emulatorjs.org/stable/data/loader.js";s.onload=()=>status.remove();s.onerror=()=>status.textContent="No se pudo cargar EmulatorJS.";document.body.appendChild(s)}catch(e){status.textContent="Error al cargar la ROM: "+e.message}})();<\/script></body></html>';
 }
 function openEmbeddedGame(g){
  $("catalog").style.display="none";
