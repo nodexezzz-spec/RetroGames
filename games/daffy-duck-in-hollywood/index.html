@@ -13,17 +13,20 @@ body{min-height:100svh;display:flex;flex-direction:column}
 header{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #ffffff20;background:#111}
 header strong{font-size:13px;letter-spacing:1.2px}
 button{border:1px solid #ffffff35;background:#202020;color:#fff;border-radius:9px;padding:10px 14px;font-weight:650;font-size:13px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
 #setup{width:min(560px,calc(100% - 32px));margin:auto;padding:28px 22px;text-align:center;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(145deg,#171717,#0d0d0d);box-shadow:0 20px 70px #000}
 .logo{width:76px;height:76px;margin:0 auto 18px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(145deg,#d9a441,#8d5a12);font-size:38px}
 h1{font-size:clamp(23px,5vw,34px);margin:0 0 8px;letter-spacing:-.8px}
 p{color:#aaa;line-height:1.55;font-size:14px}
-#status{min-height:20px;color:#d9b36b;font-size:12px;margin-top:18px}
-#fallback{display:none;margin-top:18px;padding-top:16px;border-top:1px solid #ffffff20}
-#fallback input{display:block;width:100%;margin:12px 0;color:#ddd;font-size:13px}
+.file{display:block;margin:22px 0 12px;padding:16px;border:1px dashed #777;border-radius:12px;background:#ffffff08}
+input{display:block;width:100%;color:#ddd;font-size:13px}
+#start{width:100%;background:#f1f1f1;color:#111;border:0;margin-top:8px;padding:13px}
+.note{font-size:11px;color:#777;margin-top:16px}
+#status{min-height:20px;color:#d9b36b;font-size:12px;margin-top:12px}
 #gameWrap{display:none;flex:1;min-height:0;position:relative;background:#000}
 #game{width:100%;height:100%;min-height:0}
 #gameWrap .tip{position:absolute;z-index:5;top:8px;left:50%;transform:translateX(-50%);padding:7px 10px;border-radius:8px;background:#111c;color:#ddd;font-size:11px;pointer-events:none}
-@media(max-width:600px){header{height:48px}#setup{padding:24px 17px}}
+@media(max-width:600px){header{height:48px}#setup{padding:24px 17px}.file{padding:13px}}
 </style>
 </head>
 <body>
@@ -32,52 +35,50 @@ p{color:#aaa;line-height:1.55;font-size:14px}
  <div class="logo">🦆</div>
  <h1>Daffy Duck in Hollywood</h1>
  <p>SEGA Mega Drive · 1994/1995 · 1 jugador</p>
- <p>El juego se está cargando automáticamente desde el archivo configurado para esta página.</p>
- <div id="status" role="status">Conectando con el archivo del juego…</div>
- <div id="fallback">
-  <p>No se pudo cargar el archivo automático. Si tienes una copia autorizada en tu dispositivo, puedes seleccionarla aquí:</p>
-  <input id="rom" type="file" accept=".md,.bin,.gen,.smd,.mdx,.zip">
-  <button id="localStart" type="button">Iniciar con archivo local</button>
- </div>
- <div style="font-size:11px;color:#777;margin-top:16px">EmulatorJS · Núcleo Sega Mega Drive · Controles táctiles compatibles</div>
+ <p>Selecciona una copia del juego guardada en tu dispositivo. El archivo se procesa localmente en tu navegador y no se sube a RetroGames.</p>
+ <label class="file"><input id="rom" type="file" accept=".md,.bin,.gen,.smd,.mdx,.zip"></label>
+ <button id="start" type="button" disabled>Iniciar juego</button>
+ <div id="status" role="status">Esperando el archivo del juego…</div>
+ <div class="note">EmulatorJS · Núcleo Sega Mega Drive · Controles táctiles compatibles</div>
 </main>
 <section id="gameWrap"><div class="tip">Toca la pantalla para mostrar los controles del emulador</div><div id="game"></div></section>
 <script>
+const input=document.getElementById('rom');
+const start=document.getElementById('start');
 const status=document.getElementById('status');
-const fallback=document.getElementById('fallback');
-const romInput=document.getElementById('rom');
-const ROM_URL='https://raw.githubusercontent.com/nodexezzz-spec/RetroGames/main/games/daffy-duck-in-hollywood/Daffy%20Duck%20in%20Hollywood%20(Europe)%20(En%2CFr%2CDe%2CEs%2CIt).md';
-let loaderAdded=false;
-function launchGame(gameUrl){
- if(loaderAdded)return;
- loaderAdded=true;
+let romUrl=null;
+input.addEventListener('change',()=>{
+ const file=input.files&&input.files[0];
+ start.disabled=!file;
+ status.textContent=file?'Archivo seleccionado: '+file.name:'Esperando el archivo del juego…';
+});
+start.addEventListener('click',()=>{
+ const file=input.files&&input.files[0];
+ if(!file){status.textContent='Selecciona primero el archivo de la ROM.';return;}
+ if(romUrl)URL.revokeObjectURL(romUrl);
+ romUrl=URL.createObjectURL(file);
+ start.disabled=true;
+ status.textContent='Iniciando EmulatorJS…';
  document.getElementById('setup').style.display='none';
  document.getElementById('gameWrap').style.display='block';
  window.EJS_player='#game';
  window.EJS_core='segaMD';
- window.EJS_gameUrl=gameUrl;
+ window.EJS_gameUrl=romUrl;
  window.EJS_gameName='Daffy Duck in Hollywood';
  window.EJS_pathtodata='https://cdn.emulatorjs.org/stable/data/';
  window.EJS_startOnLoaded=true;
  window.EJS_gameID=30262;
- window.EJS_onGameStart=()=>{status.textContent='Juego iniciado.';};
  const loader=document.createElement('script');
  loader.src='https://cdn.emulatorjs.org/stable/data/loader.js';
+ loader.onload=()=>{status.textContent='EmulatorJS cargado. Preparando el juego…';};
  loader.onerror=()=>{
-  loaderAdded=false;
   document.getElementById('gameWrap').style.display='none';
   document.getElementById('setup').style.display='block';
-  status.textContent='No se pudo cargar EmulatorJS. Comprueba tu conexión.';
-  fallback.style.display='block';
+  start.disabled=false;
+  status.textContent='No se pudo descargar EmulatorJS. Comprueba tu conexión e inténtalo de nuevo.';
  };
  document.body.appendChild(loader);
-}
-document.getElementById('localStart').addEventListener('click',()=>{
- const file=romInput.files&&romInput.files[0];
- if(!file){status.textContent='Selecciona primero un archivo.';return;}
- launchGame(URL.createObjectURL(file));
 });
-launchGame(ROM_URL);
 </script>
 </body>
 </html>
