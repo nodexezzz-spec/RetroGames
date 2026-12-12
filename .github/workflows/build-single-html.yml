@@ -1,0 +1,38 @@
+name: Build standalone RetroGames HTML
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "retrogames-standalone.html"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generar HTML independiente
+        run: node .github/scripts/build-single-html.mjs
+
+      - name: Publicar HTML generado en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add retrogames-standalone.html
+          if git diff --cached --quiet; then
+            echo "El HTML independiente ya está actualizado."
+          else
+            git commit -m "Build standalone RetroGames HTML"
+            git push
+          fi
