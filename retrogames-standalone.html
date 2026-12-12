@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>RetroPorts</title>
+<style>
+:root{color-scheme:dark;--white:#f7f7f7;--muted:#a5a5a5}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:var(--white);font-family:Arial,Helvetica,sans-serif}
+body{height:100svh;min-height:100%;overscroll-behavior:none}
+#catalog{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y}
+#slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5vh 8vw 10vh;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+#artFrame{width:min(78vw,900px);height:min(67vh,680px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#artFrame::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#ffffff1f 50%,transparent 60%);transform:translateX(-100%);animation:sheen 5s ease-in-out infinite}
+#gameCover{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 22px 40px #ffffff18);pointer-events:none;transition:opacity .22s ease}
+#coverFallback{display:none;width:min(78vw,620px);height:min(67vh,600px);align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;background:radial-gradient(ellipse at 50% 45%,#344b35 0%,#15221a 45%,#080b09 78%);border:1px solid #293b2b;border-radius:8px;padding:24px}
+#coverFallback strong{font-family:Georgia,serif;font-size:clamp(28px,6vw,64px);font-weight:500;color:#f2e7c9;text-shadow:0 3px 20px #000}
+#coverFallback span{font-size:11px;letter-spacing:3px;color:#c8c0a3}
+#slide.changing #gameCover{opacity:0}
+#gameName{font-size:clamp(23px,3vw,39px);font-weight:700;letter-spacing:-.7px;margin:12px 0 0;text-align:center}
+#maker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#888;margin-top:8px}
+#tapHint{font-size:11px;color:#686868;letter-spacing:1.6px;text-transform:uppercase;margin-top:25px;animation:blink 1.2s steps(2,start) infinite}
+#count{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:11px;letter-spacing:2px;color:#656565;white-space:nowrap}
+.nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#777;font-size:42px;width:54px;height:80px;opacity:.5;cursor:pointer;z-index:2;-webkit-tap-highlight-color:transparent;font-family:"Courier New",monospace}
+.nav:hover{opacity:1;color:#fff}
+.nav:active{opacity:1;color:white}.nav.prev{left:10px}.nav.next{right:10px}
+@media(max-width:600px){#slide{padding:4vh 12vw 11vh}#artFrame{width:88vw;height:57vh}#gameCover{max-width:100%;max-height:100%}#gameName{font-size:25px}.nav{font-size:34px;width:35px}.nav.prev{left:0}.nav.next{right:0}}
+#playerView{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column;animation:blackIn .45s ease-out both}
+#catalog.reveal{animation:blackIn .45s ease-out both}
+@keyframes blackIn{from{opacity:0}to{opacity:1}}
+/* Línea de barrido tipo monitor antiguo */
+#scanBar{position:absolute;left:0;right:0;top:0;height:140px;background:linear-gradient(to bottom,transparent,#ffffff0b,transparent);pointer-events:none;z-index:4;animation:scan 7s linear infinite;will-change:transform}
+@keyframes scan{from{transform:translateY(-140px)}to{transform:translateY(100vh)}}
+/* Flechas que aparecen al entrar en el catálogo */
+@keyframes navIn{from{opacity:0}to{opacity:.5}}
+.nav{animation:navIn .6s ease-out .35s backwards}
+#count{animation:navIn .6s ease-out .5s backwards}
+/* Al abrir la página, el catálogo sale de negro */
+#catalog{animation:blackIn .6s ease-out}
+#playerBar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#101010;border-bottom:1px solid #ffffff20}
+#playerBar strong{font-size:13px;letter-spacing:1px}
+#playerBar button{border:1px solid #ffffff35;background:#181818;color:#fff;border-radius:7px;padding:8px 12px}
+#emulatorScreen{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#emulatorScreen iframe{display:block;width:min(100%,960px);height:100%;min-height:0;border:0;background:#000}
+#gameInfo{height:38px;flex:none;display:flex;align-items:center;justify-content:center;gap:18px;color:#aaa;font-size:11px;letter-spacing:1px}
+#gameInfo button{background:#202020;color:#fff;border:1px solid #444;border-radius:6px;padding:5px 10px}
+#controlsPanel{display:none;position:absolute;z-index:3;bottom:12px;left:12px;background:#171717ed;border:1px solid #444;border-radius:10px;padding:12px;gap:10px;flex-wrap:wrap;font-size:12px;color:#eee;max-width:calc(100% - 24px)}
+#controlsPanel.visible{display:flex;animation:steppedIn .35s steps(6,end) both}
+@media(max-width:600px){#gameInfo{gap:8px;font-size:9px}#playerBar strong{font-size:10px}#emulatorScreen iframe{width:100%;height:100%}}
+
+/* ---- Animaciones de estilo retro ---- */
+/* Brillo que recorre la portada de lado a lado */
+@keyframes sheen{0%{transform:translateX(-100%)}55%,100%{transform:translateX(100%)}}
+/* Parpadeo de cursor tipo terminal */
+@keyframes blink{to{visibility:hidden}}
+/* Encendido de monitor CRT: se abre a lo alto y luego se asienta */
+@keyframes crtOn{
+ 0%{opacity:0;transform:scale(1,.01)}
+ 40%{opacity:1;transform:scale(1,1.03)}
+ 70%{transform:scale(1,.99)}
+ 100%{opacity:1;transform:none}
+}
+/* La portada entra como un CRT que se enciende */
+#artFrame.crt-on #gameCover,#artFrame.crt-on #coverFallback{animation:crtOn .45s ease-out both}
+/* El nombre se escribe por pasos (la duración depende de la longitud) */
+@keyframes typing{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#gameName.typing{animation:typing calc(var(--n,10) * 45ms) steps(var(--n,10),end) both}
+/* La plataforma aparece justo después, con un ligero desplazamiento */
+@keyframes lateIn{from{opacity:0;letter-spacing:8px}to{opacity:1;letter-spacing:2px}}
+#maker.late{animation:lateIn .6s ease-out .25s both}
+/* Contador con parpadeo de pantalla */
+@keyframes flicker{0%{opacity:0}20%{opacity:1}30%{opacity:.3}45%{opacity:1}100%{opacity:1}}
+#count.flicker{animation:flicker .5s linear both}
+/* Paso a paso para aparecer, sin suavizado */
+@keyframes steppedIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---- Animación al pulsar Jugar ---- */
+#launchFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:5}
+#launchFlash.on{animation:flash .6s ease-out forwards}
+@keyframes flash{0%{opacity:0}20%{opacity:.85}100%{opacity:0}}
+#catalog.launching{animation:iris .7s cubic-bezier(.6,0,.8,.4) forwards}
+#catalog.launching #artFrame{animation:spinOut .7s cubic-bezier(.6,0,.9,.4) forwards}
+#catalog.launching #gameName,#catalog.launching #maker,#catalog.launching #tapHint,#catalog.launching #count,#catalog.launching .nav{animation:fadeOutLaunch .25s ease-in forwards}
+@keyframes iris{from{clip-path:circle(150% at 50% 50%)}to{clip-path:circle(0% at 50% 50%)}}
+@keyframes spinOut{
+ 0%{transform:perspective(900px) rotateY(0) scale(1);opacity:1}
+ 100%{transform:perspective(900px) rotateY(720deg) scale(.3);opacity:0}
+}
+@keyframes fadeOutLaunch{to{opacity:0}}
+
+/* ---- Más animaciones ---- */
+/* Estrellas de píxel que titilan en tres capas con ritmos distintos */
+#stars{position:absolute;inset:0;pointer-events:none;z-index:0}
+#stars i{position:absolute;inset:0;display:block;background-repeat:repeat;animation:twinkle 3.6s ease-in-out infinite}
+#starsA{background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#ddd,transparent),radial-gradient(1.5px 1.5px at 230px 160px,#fff,transparent),radial-gradient(1px 1px at 60px 210px,#bbb,transparent);background-size:300px 300px;animation-duration:3.6s}
+#starsB{background-image:radial-gradient(1px 1px at 80px 20px,#eee,transparent),radial-gradient(1.5px 1.5px at 190px 110px,#fff,transparent),radial-gradient(1px 1px at 270px 250px,#ccc,transparent),radial-gradient(1px 1px at 40px 150px,#fff,transparent);background-size:340px 340px;animation-duration:5.2s;animation-delay:-1.4s}
+#starsC{background-image:radial-gradient(1px 1px at 150px 40px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 200px,#ddd,transparent),radial-gradient(1px 1px at 10px 260px,#fff,transparent);background-size:380px 380px;animation-duration:7.4s;animation-delay:-3s}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.9}}
+/* Las flechas se encogen al pulsarlas */
+.nav{transition:transform .15s ease}
+.nav:active{transform:translateY(-50%) scale(.85)}
+/* El reproductor baja desde arriba y la info sube suavemente */
+@keyframes dropIn{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#playerBar{animation:dropIn .4s ease-out .1s both}
+#gameInfo{animation:fadeUp .4s ease-out .25s both}
+
+/* ---- Aún más animaciones ---- */
+/* Resplandor detrás de la portada que respira */
+#glow{position:absolute;left:50%;top:44%;width:86vw;height:70vh;max-width:980px;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,#ffffff1c 0%,#ffffff08 40%,transparent 70%);pointer-events:none;z-index:0;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.5;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+/* Inclinación de la portada siguiendo el ratón (solo en escritorio) */
+#artFrame{transition:transform .25s ease-out}
+/* Glitch breve del título tras terminar de escribirse */
+@keyframes glitch{
+ 0%{transform:translate(0)}
+ 20%{transform:translate(-3px,1px);text-shadow:2px 0 #ff3d6e,-2px 0 #3dd6ff}
+ 40%{transform:translate(3px,-1px)}
+ 60%{transform:translate(-2px,0);text-shadow:-2px 0 #ff3d6e,2px 0 #3dd6ff}
+ 80%{transform:translate(2px,1px)}
+ 100%{transform:none;text-shadow:none}
+}
+#gameName.glitch{animation:glitch .32s steps(5,end)}
+
+@media (prefers-reduced-motion: reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<section id="catalog" aria-label="Juegos">
+<div id="stars" aria-hidden="true"><i id="starsA"></i><i id="starsB"></i><i id="starsC"></i></div>
+<div id="glow" aria-hidden="true"></div>
+<button class="nav prev" id="prev" aria-label="Juego anterior">‹</button>
+<div id="slide" role="button" tabindex="0" aria-label="Toca para jugar">
+ <div id="artFrame">
+  <img id="gameCover" alt="Portada del juego">
+  <div id="coverFallback"><strong>RetroPorts</strong><span>PORTADA NO DISPONIBLE</span></div>
+ </div>
+ <div id="gameName"></div>
+ <div id="maker"></div>
+ <div id="tapHint">Toca para jugar_</div>
+</div>
+<button class="nav next" id="next" aria-label="Siguiente juego">›</button>
+<div id="count"></div>
+<div id="launchFlash"></div>
+<div id="scanBar"></div>
+</section>
+<section id="playerView" aria-label="Reproductor">
+ <div id="playerBar"><button id="playerBack" type="button">← Catálogo</button><strong id="playerTitle">SUPER SMASH BROS.</strong><button id="playerFullscreen" type="button">⛶ Pantalla completa</button></div>
+ <div id="gameInfo"><span id="gamePlatform">NINTENDO 64</span><span id="gameDetails">1999 · Lucha · 1–4 jugadores</span><button id="controlsToggle" type="button">Controles</button></div>
+ <div id="emulatorScreen"><iframe id="gameFrame" title="Super Smash Bros. (USA)" allowfullscreen webkitallowfullscreen mozallowfullscreen scrolling="no" allow="cross-origin-isolated"></iframe></div>
+ <div id="controlsPanel"><b>Controles de Nintendo 64</b><span>Flechas: mover</span><span>X: A</span><span>C: B</span><span>Z: Z</span><span>Enter: Start</span><span>Shift: gatillo L</span><span>S: gatillo R</span><span>Los controles pueden variar según la configuración del emulador</span></div>
+</section>
+<script>
+const games=[
+ {name:"Animal Crossing: Wild World",maker:"Nintendo DS · 2005",embed:"https://www.retrogamesbox.com/embed/games/animal-crossing-wild-world",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20DS/Named_Boxarts/Animal%20Crossing%20-%20Wild%20World%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Animal%20Crossing%20-%20Wild%20World%20(USA).png",platform:"NINTENDO DS",details:"2005 · Simulación de vida · 1 jugador",controls:"<b>Controles de Nintendo DS</b><span>Pantalla táctil: tocar para seleccionar, hablar y usar objetos</span><span>Flechas: moverse por el pueblo y los menús</span><span>Z / X: botones principales</span><span>A / S: botones secundarios, según el emulador</span><span>Enter: Start</span><span>El juego también puede ofrecer controles táctiles dentro del propio emulador</span>"},
+ {name:"Mario Party Advance",maker:"Game Boy Advance · 2005",embed:"https://www.retrogamesbox.com/embed/games/mario-party-advance",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Game%20Boy%20Advance/Named_Boxarts/Mario%20Party%20Advance%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Mario%20Party%20Advance%20(USA).png",platform:"GAME BOY ADVANCE",details:"2005 · Fiesta y minijuegos · 1 jugador (algunos modos multijugador)",controls:"<b>Controles de Game Boy Advance</b><span>Flechas: moverse y navegar por los menús</span><span>Z: A</span><span>X: B</span><span>A / S: botones L / R</span><span>Enter: Start</span><span>Shift: Select</span><span>La asignación puede variar según la configuración del emulador</span>"},
+ {name:"Donkey Kong 64",maker:"Nintendo 64",url:"./donkey-kong-64.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Donkey%20Kong%2064%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Donkey%20Kong%2064%20(USA).png"},
+ {name:"Spider-Man",maker:"SEGA Mega Drive / Genesis · 1991",embed:"https://www.retrogamesbox.com/embed/games/pider-man-genesis",cover:"https://now.estarland.com/images/products/hr/5107/010086010169.jpg",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/Spider-Man%20(USA).png",platform:"SEGA MEGA DRIVE",details:"1991 · Acción y plataformas · 1 jugador",controls:"<b>Controles de Mega Drive</b><span>Flechas: moverse y trepar</span><span>Z / X / C: botones de acción</span><span>Enter: Start</span><span>La asignación puede variar según el emulador</span>"},
+ {name:"Looney Tunes: Sheep Raider",maker:"Sony PlayStation · 2001",embed:"https://www.retrogamesbox.com/embed/games/looney-toons-sheep-raider",cover:"https://psxdatacenter.com/images/hires/U/L/SLUS-01369/SLUS-01369-F-ALL.jpg",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Sheep%2C%20Dog%20%27n%27%20Wolf%20(USA).png",platform:"SONY PLAYSTATION",details:"2001 · Aventura y puzles · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse</span><span>Z / X: acciones principales</span><span>A / S: acciones secundarias</span><span>Enter: Start</span><span>Shift: Select</span>"},
+ {name:"Crash Bandicoot",maker:"Sony PlayStation · 1996",embed:"https://www.retrogamesbox.com/embed/games/crash-bandicoot",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Crash%20Bandicoot%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Crash%20Bandicoot%20(USA).png",platform:"SONY PLAYSTATION",details:"1996 · Plataformas · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse</span><span>Z / X: salto y acción</span><span>A / S: botones adicionales</span><span>Enter: Start</span><span>Shift: Select</span>"},
+ {name:"Crash Team Racing",maker:"Sony PlayStation · 1999",embed:"https://www.retrogamesbox.com/embed/games/crash-team-racing",cover:"https://bdjogos.com.br/capas/3274-CTR-Crash-Team-Racing-Playstation-capa-1.jpg",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Crash%20Team%20Racing%20(USA).png",platform:"SONY PLAYSTATION",details:"1999 · Carreras · 1–4 jugadores",controls:"<b>Controles de PlayStation</b><span>Flechas: girar y navegar por los menús</span><span>Z / X: acelerar y frenar, según el mapeo</span><span>A / S: botones de derrape y acción</span><span>Enter: Start</span><span>Shift: Select</span>"},
+ {name:"Dragon Ball Z: Ultimate Battle 22",maker:"Sony PlayStation · 1995",embed:"https://www.retrogamesbox.com/embed/games/dragon-ball-z-ultimate-battle-22",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Dragon%20Ball%20Z%20-%20Ultimate%20Battle%2022%20(Japan).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20Z%20-%20Ultimate%20Battle%2022%20(Japan).png",platform:"SONY PLAYSTATION",details:"1995 · Lucha · 1–2 jugadores",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y seleccionar</span><span>Z / X: puñetazo y patada, según el mapeo</span><span>A / S: ataques y acciones adicionales</span><span>Enter: Start</span><span>Shift: Select</span>"},
+ {name:"Dragon Ball GT: Final Bout",maker:"Sony PlayStation · 1997",embed:"https://www.retrogamesbox.com/embed/games/dragon-ball-gt-final-bout-ps",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Dragon%20Ball%20GT%20-%20Final%20Bout%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Dragon%20Ball%20GT%20-%20Final%20Bout%20(USA).png",platform:"SONY PLAYSTATION",details:"1997 · Lucha · 1–2 jugadores",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y seleccionar</span><span>Z / X: ataques principales, según el mapeo</span><span>A / S: ataques adicionales</span><span>Enter: Start</span><span>Shift: Select</span>"},
+ {name:"Need for Speed: Underground 2",maker:"Nintendo DS · 2005",embed:"https://www.retrogamesbox.com/embed/games/need-for-speed-underground-2-nds",cover:"https://images.launchbox-app.com/7ded7dc1-7582-4975-a796-b2aa3e9ad3e8.jpg",fallback:"https://images.launchbox-app.com/b574542d-576e-4765-b1b6-ffcb5140ddcf.jpg",platform:"NINTENDO DS",details:"2005 · Carreras · 1 jugador",controls:"<b>Controles de Nintendo DS</b><span>Flechas: navegar y conducir</span><span>Z / X: botones principales</span><span>A / S: botones secundarios</span><span>Enter: Start</span><span>La asignación puede variar según el emulador</span>"},
+ {name:"Super Smash Bros.",maker:"Nintendo 64 · 1999",embed:"https://www.retrogames.cc/embed/32117-super-smash-bros-usa.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Super%20Smash%20Bros.%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Super%20Smash%20Bros.%20(USA).png",platform:"NINTENDO 64",details:"1999 · Lucha · 1–4 jugadores",controls:"<b>Controles de Nintendo 64</b><span>Flechas: mover</span><span>X: A</span><span>C: B</span><span>Z: Z</span><span>Enter: Start</span><span>Shift: gatillo L</span><span>S: gatillo R</span><span>Los controles pueden variar según la configuración del emulador</span>"},
+ {name:"Tomb Raider: The Last Revelation",maker:"Sony PlayStation · 1999",embed:"https://www.retrogamesbox.com/embed/games/tomb-raider-the-last-revelation",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Tomb%20Raider%20-%20The%20Last%20Revelation%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tomb%20Raider%20-%20The%20Last%20Revelation%20(USA).png",platform:"SONY PLAYSTATION",details:"1999 · Acción y aventura · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse</span><span>Z / X: botones principales</span><span>A / S: botones secundarios</span><span>Enter: Start</span><span>Shift: Select</span><span>La asignación puede variar según el emulador</span>"},
+ {name:"Shin Chan: ¡Aventuras de Cine!",maker:"Nintendo DS · 2008",embed:"https://www.retrogamesbox.com/es/embed/games/crayon-shin-chan-arashi-o-yobu-cinema-land",cover:"https://images.launchbox-app.com/f8b2d843-5a4f-448e-80f6-9fe034376580.png",fallback:"https://images.launchbox-app.com/22eaa0d9-5c82-45aa-8977-304aa23604ee.jpg",platform:"NINTENDO DS",details:"2008 · Acción y plataformas · 1 jugador",controls:"<b>Controles de Nintendo DS</b><span>Flechas: mover</span><span>X / Z: botones principales</span><span>A / S: botones secundarios</span><span>Enter: Start</span><span>Shift: Select</span><span>El emulador puede ofrecer controles táctiles dentro del juego; la asignación del teclado puede variar</span>"},
+ {name:"Marvel vs. Capcom: Clash of Super Heroes",maker:"Sony PlayStation · 1998",embed:"https://www.retrogamesbox.com/embed/games/marvel-vs-capcom-clash-of-super-heroes-ps",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Marvel%20vs.%20Capcom%20-%20Clash%20of%20Super%20Heroes%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Marvel%20vs.%20Capcom%20-%20Clash%20of%20Super%20Heroes%20(USA).png",platform:"SONY PLAYSTATION",details:"1998 · Lucha · 1–2 jugadores",controls:"<b>Controles de PlayStation</b><span>Flechas: mover y seleccionar</span><span>Z / X: botones principales</span><span>A / S: botones secundarios</span><span>Enter: Start</span><span>Shift: Select</span><span>La asignación puede variar según el emulador</span>"},
+ {name:"The Simpsons",maker:"Arcade · Konami · 1991",embed:"https://www.retrogamesbox.com/embed/games/the-simpsons",cover:"https://images.launchbox-app.com/519207b8-b0f3-4f0f-b157-73fc15a1dd1f.jpg",fallback:"https://images.launchbox-app.com/79e561d7-4cf5-4819-aa82-f196880d9e98.png",platform:"ARCADE · KONAMI",details:"1991 · Beat 'em up · 1–4 jugadores",controls:"<b>Controles arcade</b><span>Flechas: mover a tu personaje</span><span>Z / X: botones de acción</span><span>A / S: botones adicionales, si están disponibles</span><span>Enter: Start</span><span>Shift: insertar crédito, si el emulador lo permite</span><span>La asignación puede variar según el emulador</span>"},
+ {name:"Resident Evil",maker:"Sony PlayStation · 1996",embed:"https://www.retrogamesbox.com/embed/games/resident-evil",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Resident%20Evil%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Resident%20Evil%20(USA).png",platform:"SONY PLAYSTATION",details:"1996 · Survival horror · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y girar</span><span>Z / X: acciones principales</span><span>A / S: botones adicionales</span><span>Enter: Start</span><span>Shift: Select</span><span>La asignación puede variar según el emulador</span>"},
+ {name:"Resident Evil 2",maker:"Sony PlayStation · 1998",embed:"https://www.retrogamesbox.com/embed/games/resident-evil-2-psx",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Resident%20Evil%202%20(USA)%20(Disc%201).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Resident%20Evil%202%20(USA)%20(Disc%201).png",platform:"SONY PLAYSTATION",details:"1998 · Survival horror · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y girar</span><span>Z / X: acciones principales</span><span>A / S: botones adicionales</span><span>Enter: Start</span><span>Shift: Select</span>"},
+ {name:"Resident Evil 3: Nemesis",maker:"Sony PlayStation · 1999",embed:"https://www.retrogamesbox.com/embed/games/resident-evil-3-nemesis",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Resident%20Evil%203%20-%20Nemesis%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Resident%20Evil%203%20-%20Nemesis%20(USA).png",platform:"SONY PLAYSTATION",details:"1999 · Survival horror · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y girar</span><span>Z / X: acciones principales</span><span>A / S: botones adicionales</span><span>Enter: Start</span><span>Shift: Select</span>"},
+ {name:"Marvel Super Heroes vs. Street Fighter",maker:"Sony PlayStation · 1998",embed:"https://www.retrogamesbox.com/embed/games/marvel-super-heroes-vs-street-fighter-ps",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Marvel%20Super%20Heroes%20vs.%20Street%20Fighter%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Marvel%20Super%20Heroes%20vs.%20Street%20Fighter%20(USA).png",platform:"SONY PLAYSTATION",details:"1998 · Lucha · 1–2 jugadores",controls:"<b>Controles de lucha</b><span>Flechas: moverse y defenderse</span><span>Z / X: puñetazo y patada</span><span>A / S: ataques adicionales</span><span>Enter: Start</span><span>Shift: Select</span>"},
+ {name:"Street Fighter Alpha",maker:"Arcade · Capcom · 1995",embed:"https://www.retrogamesbox.com/embed/games/street-fighter-alpha",cover:"https://thumbnails.libretro.com/MAME/Named_Boxarts/Street%20Fighter%20Alpha_%20Warriors'%20Dreams%20(Europe%20950727).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Street%20Fighter%20Alpha_%20Warriors'%20Dreams%20(Europe%20950727).png",platform:"ARCADE · CAPCOM",details:"1995 · Lucha · 1–2 jugadores",controls:"<b>Controles arcade</b><span>Flechas: moverse y defenderse</span><span>Z / X: puñetazo y patada</span><span>A / S: ataques adicionales</span><span>Enter: Start</span><span>Shift: insertar crédito, si está disponible</span>"},
+ {name:"Street Fighter II Turbo: Hyper Fighting",maker:"Arcade · Capcom · 1992",embed:"https://www.retrogamesbox.com/embed/games/street-fighter-ii-turbo-hyper-fighting",cover:"https://thumbnails.libretro.com/MAME/Named_Boxarts/Street%20Fighter%20II'_%20Hyper%20Fighting%20(World%20921209).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Street%20Fighter%20II'_%20Hyper%20Fighting%20(World%20921209).png",platform:"ARCADE · CAPCOM",details:"1992 · Lucha · 1–2 jugadores",controls:"<b>Controles arcade</b><span>Flechas: moverse y defenderse</span><span>Z / X: puñetazo y patada</span><span>A / S: ataques adicionales</span><span>Enter: Start</span><span>Shift: insertar crédito, si está disponible</span>"},
+ {name:"Street Fighter III: 2nd Impact – Giant Attack",maker:"Arcade · Capcom · 1997",embed:"https://www.retrogamesbox.com/embed/games/street-fighter-iii-2nd-impact-giant-attack",cover:"https://thumbnails.libretro.com/MAME/Named_Boxarts/Street%20Fighter%20III%202nd%20Impact_%20Giant%20Attack%20(USA%20970930).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/MAME/master/Named_Boxarts/Street%20Fighter%20III%202nd%20Impact_%20Giant%20Attack%20(USA%20970930).png",platform:"ARCADE · CAPCOM",details:"1997 · Lucha · 1–2 jugadores",controls:"<b>Controles arcade</b><span>Flechas: moverse y defenderse</span><span>Z / X: puñetazo y patada</span><span>A / S: ataques adicionales</span><span>Enter: Start</span><span>Shift: insertar crédito, si está disponible</span>"},
+ {name:"Pokémon White Version",maker:"Nintendo DS · 2010",embed:"https://www.retrogamesbox.com/embed/games/pokemon-white-version",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20DS/Named_Boxarts/Pokemon%20-%20White%20Version%20(USA,%20Europe)%20(NDSi%20Enhanced).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20White%20Version%20(USA%2C%20Europe)%20(NDSi%20Enhanced).png",platform:"NINTENDO DS",details:"2010 · RPG · 1 jugador",controls:"<b>Controles de Nintendo DS</b><span>Pantalla táctil: seleccionar y usar menús</span><span>Flechas: moverse</span><span>Z / X: botones principales</span><span>A / S: botones secundarios</span><span>Enter: Start</span>"},
+ {name:"Pokémon White Version 2",maker:"Nintendo DS · 2012",embed:"https://www.retrogamesbox.com/embed/games/pokemon-white-version-2",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20DS/Named_Boxarts/Pokemon%20-%20White%20Version%202%20(USA,%20Europe)%20(NDSi%20Enhanced).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20White%20Version%202%20(USA%2C%20Europe)%20(NDSi%20Enhanced).png",platform:"NINTENDO DS",details:"2012 · RPG · 1 jugador",controls:"<b>Controles de Nintendo DS</b><span>Pantalla táctil: seleccionar y usar menús</span><span>Flechas: moverse</span><span>Z / X: botones principales</span><span>A / S: botones secundarios</span><span>Enter: Start</span>"},
+ {name:"Pokémon Pearl Version",maker:"Nintendo DS · 2006",embed:"https://www.retrogamesbox.com/embed/games/pokemon-pearl-version",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%20DS/Named_Boxarts/Pokemon%20-%20Pearl%20Version%20(USA)%20(Rev%205).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_DS/master/Named_Boxarts/Pokemon%20-%20Pearl%20Version%20(USA)%20(Rev%205).png",platform:"NINTENDO DS",details:"2006 · RPG · 1 jugador",controls:"<b>Controles de Nintendo DS</b><span>Pantalla táctil: seleccionar y usar menús</span><span>Flechas: moverse</span><span>Z / X: botones principales</span><span>A / S: botones secundarios</span><span>Enter: Start</span>"},
+ {name:"PaRappa the Rapper",maker:"Sony PlayStation · 1996",embed:"https://www.retrogamesbox.com/embed/games/parappa-the-rapper",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/PaRappa%20the%20Rapper%20(USA)%20(En,Fr,De,Es,It).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/PaRappa%20the%20Rapper%20(USA)%20(En%2CFr%2CDe%2CEs%2CIt).png",platform:"SONY PLAYSTATION",details:"1996 · Ritmo y música · 1 jugador",controls:"<b>Controles de ritmo</b><span>Flechas: seguir las indicaciones</span><span>Z / X / A / S: botones de ritmo</span><span>Enter: Start</span><span>El tiempo de pulsación es importante</span>"},
+ {name:"Mega Man X4",maker:"Sony PlayStation · 1997",embed:"https://www.retrogamesbox.com/embed/games/mega-man-x4",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Mega%20Man%20X4%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Mega%20Man%20X4%20(USA).png",platform:"SONY PLAYSTATION",details:"1997 · Acción y plataformas · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse</span><span>Z / X: saltar y disparar, según el mapeo</span><span>A / S: acciones adicionales</span><span>Enter: Start</span><span>Shift: Select</span>"},
+ {name:"FIFA 2000: Major League Soccer",maker:"Sony PlayStation · 1999",embed:"https://www.retrogamesbox.com/embed/games/fifa-2000-major-league-soccer",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/FIFA%202000%20-%20Major%20League%20Soccer%20(USA)%20(En,De,Es,Nl,Sv).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/FIFA%202000%20-%20Major%20League%20Soccer%20(USA)%20(En%2CDe%2CEs%2CNl%2CSv).png",platform:"SONY PLAYSTATION",details:"1999 · Fútbol · 1–4 jugadores",controls:"<b>Controles de fútbol</b><span>Flechas: mover al jugador</span><span>Z / X: pase y disparo, según el mapeo</span><span>A / S: acciones adicionales</span><span>Enter: Start</span><span>La asignación puede variar según el emulador</span>"},
+ {name:"Sonic 2 Delta",maker:"SEGA Mega Drive / Genesis · Hack de Sonic 2",embed:"https://www.retrogamesbox.com/embed/games/sonic-2-delta",cover:"https://thumbnails.libretro.com/Sega%20-%20Mega%20Drive%20-%20Genesis/Named_Boxarts/Sonic%20The%20Hedgehog%202%20(World).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/Sonic%20The%20Hedgehog%202%20(World).png",platform:"SEGA MEGA DRIVE",details:"Hack de Sonic 2 · Plataformas · 1 jugador",controls:"<b>Controles de Mega Drive</b><span>Flechas: moverse</span><span>Z / X / C: saltar y acciones</span><span>Enter: Start</span><span>La asignación puede variar según el emulador</span>"},
+ {name:"Assassin’s Creed: Altaïr’s Chronicles",maker:"Nintendo DS · 2008",embed:"https://www.retrogames.cc/embed/37178-assassin-s-creed-altair-s-chronicles-europe-en-fr-de-es-it.html",cover:"https://images.launchbox-app.com/7608f212-6f8a-43e6-9cbd-1bdb863c4dd3.jpg",fallback:"https://images.launchbox-app.com/a6edb17c-5645-4402-9bad-4609a1fb3fdd.jpg",platform:"NINTENDO DS",details:"2008 · Acción y aventura · 1 jugador",controls:"<b>Controles de Nintendo DS</b><span>Pantalla táctil: consultar el mapa y completar minijuegos</span><span>Flechas: desplazarse y navegar por los menús</span><span>Z / X: botones principales del emulador</span><span>A / S: botones secundarios del emulador</span><span>Enter: Start</span><span>Shift: Select</span><span>La asignación del teclado puede variar; también puedes usar la pantalla táctil del emulador</span>"},
+ {name:"Batman Forever: The Arcade Game",maker:"Sony PlayStation · 1996",embed:"https://www.retrogames.cc/embed/41599-batman-forever-the-arcade-game.html",cover:"https://images.launchbox-app.com/9bb4ed4e-21ef-4ad0-9947-81fca14b31f3.jpg",fallback:"https://images.launchbox-app.com/9bb4ed4e-21ef-4ad0-9947-81fca14b31f3.jpg",platform:"SONY PLAYSTATION",details:"1996 · Acción / Beat 'em up · 1–2 jugadores",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y navegar por los menús</span><span>Z / X: botones principales de acción (según el mapeo del emulador)</span><span>A / S: botones secundarios y acciones adicionales</span><span>Enter: Start</span><span>Shift: Select</span><span>También puedes usar los controles que ofrece el reproductor incrustado</span>"},
+ {name:"Rayman",maker:"Sony PlayStation · 1995",embed:"https://www.retrogamesbox.com/es/embed/games/rayman-ps",cover:"https://images.launchbox-app.com/a48f6064-6c8c-4cf4-9277-0a2f601d597e.png",fallback:"https://images.launchbox-app.com/a48f6064-6c8c-4cf4-9277-0a2f601d597e.png",platform:"SONY PLAYSTATION",details:"1995 · Plataformas 2D · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse a izquierda y derecha, agacharse y trepar</span><span>Z / X: botones principales de salto y acción (según el mapeo del emulador)</span><span>A / S: botones secundarios</span><span>Enter: Start</span><span>Shift: Select</span><span>También puedes usar los controles táctiles que ofrezca el reproductor</span>"},
+ {name:"Rayman 2: The Great Escape",maker:"Sony PlayStation · 2000",embed:"https://www.retrogamesbox.com/es/embed/games/rayman-2-the-great-escape-ps",cover:"https://images.launchbox-app.com/06e53b79-3825-41af-9e21-f6e4d6cd929a.jpg",fallback:"https://images.launchbox-app.com/06e53b79-3825-41af-9e21-f6e4d6cd929a.jpg",platform:"SONY PLAYSTATION",details:"2000 · Plataformas y aventura 3D · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: mover a Rayman y navegar por los menús</span><span>Z / X: acciones principales, como saltar o usar habilidades (según el mapeo)</span><span>A / S: acciones secundarias y cámara, según el juego</span><span>Enter: Start</span><span>Shift: Select</span><span>También puedes usar los controles táctiles que ofrezca el reproductor</span>"},
+ {name:"Alien Trilogy",maker:"Sony PlayStation · 1996",embed:"https://www.retrogamesbox.com/es/embed/games/alien-trilogy",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Alien%20Trilogy%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Alien%20Trilogy%20(USA).png",platform:"SONY PLAYSTATION",details:"1996 · Acción y ciencia ficción · 1 jugador",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y apuntar</span><span>Z / X: acciones principales</span><span>A / S: acciones secundarias, según el mapeo</span><span>Enter: Start</span><span>Shift: Select</span><span>También puedes usar los controles que ofrezca el reproductor</span>"},
+ {name:"South Park",maker:"Sony PlayStation · 1998 · Europe",embed:"https://www.retrogames.cc/embed/32552-south-park-europe-en-fr-es.html",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/South%20Park%20(Europe).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/South%20Park%20(Europe).png",platform:"SONY PLAYSTATION",details:"1998 · Acción · 1–2 jugadores",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y apuntar</span><span>Z / X: acciones principales</span><span>A / S: acciones secundarias</span><span>Enter: Start</span><span>Shift: Select</span><span>La asignación puede variar según el reproductor</span>"},
+ {name:"Tekken 3",maker:"Sony PlayStation · 1998",embed:"https://www.retrogamesbox.com/embed/games/tekken-3-ps1-game",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Tekken%203%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Tekken%203%20(USA).png",platform:"SONY PLAYSTATION",details:"1998 · Lucha 3D · 1–2 jugadores",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y elegir dirección</span><span>Z / X / A / S: golpes y patadas, según el mapeo del emulador</span><span>Combina los botones de ataque con las direcciones para realizar movimientos</span><span>Enter: Start</span><span>Shift: Select</span><span>También puedes usar los controles que ofrezca el reproductor</span>"},
+ {name:"Super Mario 64 (SM64 Z64)",maker:"Nintendo 64 · 1996",embed:"https://www.retrogames.cc/embed/45002-sm64-z64.html",cover:"https://thumbnails.libretro.com/Nintendo%20-%20Nintendo%2064/Named_Boxarts/Super%20Mario%2064%20(USA).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_64/master/Named_Boxarts/Super%20Mario%2064%20(USA).png",platform:"NINTENDO 64",details:"1996 · Plataformas y aventura 3D · 1 jugador",controls:"<b>Controles de Nintendo 64</b><span>Flechas: mover a Mario y navegar por los menús</span><span>X: A (saltar y confirmar)</span><span>C: B (golpe y acciones)</span><span>Z: gatillo Z (agacharse)</span><span>A / S: C izquierda / C derecha (cámara, según el mapeo)</span><span>Enter: Start</span><span>Shift: gatillo L</span><span>La asignación puede variar; también puedes usar los controles del reproductor</span>"},
+ {name:"Pepsiman",maker:"Sony PlayStation · 1999 · Japón",embed:"https://www.retrogamesbox.com/embed/games/pepsiman",cover:"https://thumbnails.libretro.com/Sony%20-%20PlayStation/Named_Boxarts/Pepsiman%20(Japan).png",fallback:"https://raw.githubusercontent.com/libretro-thumbnails/Sony_-_PlayStation/master/Named_Boxarts/Pepsiman%20(Japan).png",platform:"SONY PLAYSTATION",details:"1999 · Acción y plataformas · 1 jugador · Desarrollado por KID",controls:"<b>Controles de PlayStation</b><span>Flechas: moverse y esquivar obstáculos</span><span>X: saltar (según el mapeo del emulador)</span><span>Cuadrado: deslizarse (según el mapeo del emulador)</span><span>Enter: Start</span><span>Shift: Select</span><span>También puedes usar los controles que ofrezca el reproductor incrustado</span>"}
+];
+let index=0,coverAttempt=0;
+const $=id=>document.getElementById(id);
+let glitchTimer=null;
+function replayAnim(el,cls){
+ el.classList.remove("crt-on","typing","late","flicker","glitch");
+ void el.offsetWidth; // reinicia la animación
+ if(cls)el.classList.add(cls);
+}
+function loadCover(){
+ const game=games[index],img=$("gameCover");
+ $("coverFallback").style.display="none";$("coverFallback").querySelector("strong").textContent=game.name;$("coverFallback").querySelector("span").textContent=game.maker.toUpperCase();img.style.display="block";img.onerror=()=>{
+  if(coverAttempt===0){coverAttempt=1;img.src=game.fallback;return}
+  img.style.display="none";$("coverFallback").style.display="flex";
+ };
+ img.src=game.cover;img.alt="Portada de "+game.name;
+}
+function render(){
+ $("slide").classList.add("changing");
+ window.setTimeout(()=>{
+  const game=games[index];
+  $("gameName").textContent=game.name;
+  $("gameName").style.setProperty("--n",game.name.length);
+  $("maker").textContent=game.maker;
+  $("count").textContent=String(index+1).padStart(2,"0")+" / "+String(games.length).padStart(2,"0");
+  coverAttempt=0;loadCover();$("slide").classList.remove("changing");
+  replayAnim($("artFrame"),"crt-on");
+  replayAnim($("gameName"),"typing");
+  clearTimeout(glitchTimer);
+  glitchTimer=setTimeout(()=>replayAnim($("gameName"),"glitch"),game.name.length*45+60);
+  replayAnim($("maker"),"late");
+  replayAnim($("count"),"flicker");
+ },130);
+}
+function move(dir){index=(index+dir+games.length)%games.length;render()}
+let launching=false;
+function openGame(){
+ if(launching)return;
+ const g=games[index];
+ const open=()=>{
+  if(g.embed){openEmbeddedGame(g);return}
+  location.href=g.url;
+ };
+ // Con reducción de movimiento se abre directamente
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){open();return}
+ launching=true;
+ const cat=$("catalog");
+ cat.classList.remove("launching");void cat.offsetWidth;
+ cat.classList.add("launching");
+ $("launchFlash").classList.remove("on");void $("launchFlash").offsetWidth;
+ $("launchFlash").classList.add("on");
+ // El catálogo se queda en negro hasta que se abre el juego: no vuelve a mostrarse
+ window.setTimeout(()=>{
+  launching=false;
+  open();
+ },750);
+}
+function openEmbeddedGame(g){
+ $("catalog").style.display="none";
+ const view=$("playerView");view.style.display="flex";
+ $("playerTitle").textContent=g.name.toUpperCase();
+ $("gamePlatform").textContent=g.platform;
+ $("gameDetails").textContent=g.details;
+ $("controlsPanel").innerHTML=g.controls;
+ $("gameFrame").title=g.name;
+ $("gameFrame").src=g.embed;
+ $("controlsPanel").classList.remove("visible");
+}
+$("controlsToggle").addEventListener("click",()=>{
+ const p=$("controlsPanel");
+ if(p.classList.contains("visible")){p.classList.remove("visible")}
+ else{p.classList.add("visible");replayAnim(p,null)}
+});
+function closeEmulator(){
+ $("gameFrame").src="about:blank";
+ $("playerView").style.display="none";
+ const cat=$("catalog");
+ cat.classList.remove("launching");
+ $("launchFlash").classList.remove("on");
+ cat.style.display="flex";
+ cat.classList.add("reveal");
+ cat.addEventListener("animationend",()=>cat.classList.remove("reveal"),{once:true});
+}
+$("playerBack").addEventListener("click",closeEmulator);
+$("playerFullscreen").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await $("playerView").requestFullscreen();else await document.exitFullscreen()}catch(e){}});
+$("slide").addEventListener("click",openGame);
+$("slide").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGame()}});
+$("prev").onclick=e=>{e.stopPropagation();move(-1)};
+$("next").onclick=e=>{e.stopPropagation();move(1)};
+let touchX=0,touchY=0;
+$("catalog").addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
+$("catalog").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.25)move(dx<0?1:-1)},{passive:true});
+window.addEventListener("keydown",e=>{if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1)});
+// Inclinación suave de la portada siguiendo el ratón (solo ratón, no táctil)
+const frame=$("artFrame");
+$("slide").addEventListener("pointermove",e=>{
+ if(e.pointerType!=="mouse")return;
+ const r=frame.getBoundingClientRect();
+ const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+ frame.style.transform=`perspective(900px) rotateX(${(-y*10).toFixed(2)}deg) rotateY(${(x*12).toFixed(2)}deg)`;
+});
+$("slide").addEventListener("pointerleave",()=>{frame.style.transform=""});
+render();
+</script>
+<script>
+(() => {
+  "use strict";
+  if (window.__retroGamesPadInstalled) return;
+  window.__retroGamesPadInstalled = true;
+
+  const style = document.createElement("style");
+  style.textContent = '#rgPadDock{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:1000;font:12px Arial,sans-serif;color:#fff}#rgPadButton{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #ffffff35;border-radius:999px;background:#171717ed;color:#fff;cursor:pointer;box-shadow:0 5px 22px #0008}#rgPadDot{width:8px;height:8px;border-radius:50%;background:#777;box-shadow:0 0 0 3px #ffffff12}#rgPadDock.connected #rgPadDot{background:#45df8a;box-shadow:0 0 0 3px #45df8a22}#rgPadPanel{display:none;position:absolute;right:0;top:48px;width:min(290px,calc(100vw - 24px));padding:15px;background:#141414f5;border:1px solid #ffffff30;border-radius:13px;box-shadow:0 12px 35px #000b;line-height:1.5}#rgPadPanel.open{display:block}#rgPadPanel strong{display:block;font-size:13px;margin-bottom:7px}#rgPadName{color:#eee;overflow-wrap:anywhere;margin:7px 0}#rgPadHelp{color:#aaa;font-size:11px}#rgPadClose{margin-top:12px;padding:7px 10px;background:#252525;border:1px solid #555;border-radius:7px;color:#fff}#rgPadDock.in-player{top:58px!important}@media(max-width:600px){#rgPadDock{top:max(8px,env(safe-area-inset-top));right:8px}#rgPadButton{padding:9px 11px}}';
+  document.head.appendChild(style);
+
+  const dock = document.createElement("div");
+  dock.id = "rgPadDock";
+  dock.innerHTML = '<button id="rgPadButton" type="button" aria-expanded="false"><i id="rgPadDot"></i><span id="rgPadStatus">Mando</span></button><div id="rgPadPanel" role="dialog" aria-label="Mandos"><strong>Conectar mando</strong><div id="rgPadName">No se ha detectado ningún mando.</div><div id="rgPadHelp">Conecta el mando por Bluetooth o USB y pulsa cualquier botón para que el navegador lo detecte.</div><div id="rgPadHelpExtra" style="margin-top:8px">Catálogo: cruceta o stick para cambiar de juego · A para abrir · B para volver.</div><button id="rgPadClose" type="button">Cerrar</button></div>';
+  document.body.appendChild(dock);
+
+  const button = document.getElementById("rgPadButton");
+  const panel = document.getElementById("rgPadPanel");
+  const status = document.getElementById("rgPadStatus");
+  const name = document.getElementById("rgPadName");
+  const closePanel = () => { panel.classList.remove("open"); button.setAttribute("aria-expanded", "false"); };
+  button.addEventListener("click", () => {
+    const open = !panel.classList.contains("open");
+    panel.classList.toggle("open", open);
+    button.setAttribute("aria-expanded", String(open));
+    if (open) refreshStatus();
+  });
+  document.getElementById("rgPadClose").addEventListener("click", closePanel);
+
+  const previous = new Map();
+  let activeIndex = null;
+  let lastMove = 0;
+
+  function getPads() {
+    try { return Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(p => p && p.connected); }
+    catch (_) { return []; }
+  }
+  function refreshStatus(pads = getPads()) {
+    const pad = pads.find(p => p.index === activeIndex) || pads[0];
+    if (pad) {
+      activeIndex = pad.index;
+      dock.classList.add("connected");
+      status.textContent = "Mando conectado";
+      name.textContent = pad.id || "Mando detectado";
+    } else {
+      activeIndex = null;
+      dock.classList.remove("connected");
+      status.textContent = "Mando";
+      name.textContent = "No se ha detectado ningún mando.";
+    }
+  }
+  function rising(pad, index) {
+    const key = pad.index + ":" + index;
+    const pressed = !!(pad.buttons[index] && pad.buttons[index].pressed);
+    const was = previous.get(key) || false;
+    previous.set(key, pressed);
+    return pressed && !was;
+  }
+  function axis(pad, index) { return Number(pad.axes[index] || 0); }
+  function move(direction) {
+    const now = performance.now();
+    if (now - lastMove < 260) return;
+    lastMove = now;
+    if (typeof window.move === "function") window.move(direction);
+    else {
+      const control = document.getElementById(direction < 0 ? "prev" : "next");
+      if (control) control.click();
+    }
+  }
+  function openSelected() {
+    if (typeof window.openGame === "function") window.openGame();
+    else {
+      const slide = document.getElementById("slide");
+      if (slide) slide.click();
+    }
+  }
+  function returnToCatalog() {
+    const player = document.getElementById("playerView");
+    if (player && getComputedStyle(player).display !== "none") {
+      const back = document.getElementById("playerBack");
+      if (back) back.click();
+    }
+  }
+  function loop() {
+    const pads = getPads();
+    refreshStatus(pads);
+    const pad = pads.find(p => p.index === activeIndex) || pads[0];
+    if (pad) {
+      const player = document.getElementById("playerView");
+      const inPlayer = !!player && getComputedStyle(player).display !== "none";
+      dock.classList.toggle("in-player", inPlayer);
+      if (inPlayer) {
+        if (rising(pad, 1)) returnToCatalog();
+      } else {
+        const left = (pad.buttons[14] && pad.buttons[14].pressed) || axis(pad, 0) < -0.65;
+        const right = (pad.buttons[15] && pad.buttons[15].pressed) || axis(pad, 0) > 0.65;
+        if (left) move(-1);
+        else if (right) move(1);
+        if (rising(pad, 0) || rising(pad, 9)) openSelected();
+      }
+      for (let i = 0; i < pad.buttons.length; i++) {
+        const key = pad.index + ":" + i;
+        if (!previous.has(key)) previous.set(key, !!pad.buttons[i].pressed);
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener("gamepadconnected", event => {
+    activeIndex = event.gamepad.index;
+    refreshStatus();
+    panel.classList.add("open");
+    button.setAttribute("aria-expanded", "true");
+  });
+  window.addEventListener("gamepaddisconnected", event => {
+    if (event.gamepad.index === activeIndex) activeIndex = null;
+    refreshStatus();
+  });
+  const frame = document.getElementById("gameFrame");
+  if (frame) frame.setAttribute("allow", "gamepad; cross-origin-isolated");
+  loop();
+})();
+</script>
+</body>
+</html>
