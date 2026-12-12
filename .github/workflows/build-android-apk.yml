@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -42,10 +42,24 @@ jobs:
         run: gradle --no-daemon --stacktrace :app:assembleDebug
         working-directory: android
 
-      - name: Publicar APK
+      - name: Publicar APK como artifact
         uses: actions/upload-artifact@v4
         with:
           name: RetroGames-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Guardar APK en el repositorio
+        run: |
+          mkdir -p downloads
+          cp android/app/build/outputs/apk/debug/app-debug.apk downloads/RetroGames.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/RetroGames.apk
+          if git diff --cached --quiet; then
+            echo "El APK ya está actualizado."
+          else
+            git commit -m "Add latest RetroGames Android APK"
+            git push
+          fi
